@@ -5,12 +5,13 @@ import type { PlantStat, SpeciesCount } from '../entities/stats/PlantStat';
 import type { UserStat } from '../entities/stats/UserStat';
 import { addMonths, startOfMonth, type DateRange } from '../utils/dateRange';
 import { buckets } from '../utils/groupByPeriod';
-import { toAppError } from '../utils/messages';
+import { IOT_ENABLED } from '../utils/features';
+import { AppError, toAppError } from '../utils/messages';
 
 export type StatType = 'users' | 'plants' | 'devices';
 
-/** Bước 2 – 5 chỉ số tổng quan. */
-export type Overview = { users: number; newUsersThisMonth: number; plants: number; devices: number; online: number };
+/** Bước 2 – 5 chỉ số tổng quan. `devices`/`online` = null khi tắt IoT (không truy vấn dữ liệu IoT). */
+export type Overview = { users: number; newUsersThisMonth: number; plants: number; devices: number | null; online: number | null };
 
 export type UserStatistic = { type: 'users'; series: { label: string; newUsers: number }[]; active: number; locked: number };
 export type PlantStatistic = { type: 'plants'; series: { label: string; newPlants: number }[]; bySpecies: SpeciesCount[]; top5: SpeciesCount[] };
@@ -26,16 +27,23 @@ export type Statistic = (UserStatistic | PlantStatistic | DeviceStatistic) & { e
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 
-export function createStatisticController(userStat: UserStat, plantStat: PlantStat, deviceStat: DeviceStat, species: SpeciesRepository) {
+export function createStatisticController(
+  userStat: UserStat, plantStat: PlantStat, deviceStat: DeviceStat, species: SpeciesRepository,
+  options: { iot: boolean } = { iot: IOT_ENABLED },
+) {
   return {
+    /** Có truy vấn dữ liệu thiết bị IoT hay không. */
+    iotEnabled: options.iot,
+
     /** getOverview: gọi song song getUserOverview, getPlantOverview, getDeviceOverview. */
     async getOverview(now = new Date()): Promise<Overview> {
       try {
         const month = startOfMonth(now);
         const [users, newUsersThisMonth, plants, devices] = await Promise.all([
-          userStat.countUsers(), userStat.countNewUsers(month, addMonths(month, 1)), plantStat.countPlants(), deviceStat.countDevicesAndOnline(now),
+          userStat.countUsers(), userStat.countNewUsers(month, addMonths(month, 1)), plantStat.countPlants(),
+          options.iot ? deviceStat.countDevicesAndOnline(now) : null,
         ]);
-        return { users, newUsersThisMonth, plants, devices: devices.total, online: devices.online };
+        return { users, newUsersThisMonth, plants, devices: devices?.total ?? null, online: devices?.online ?? null };
       } catch (e) {
         throw toAppError(e, 'LOAD_FAILED'); // 5a
       }
@@ -59,6 +67,7 @@ export function createStatisticController(userStat: UserStat, plantStat: PlantSt
             bySpecies, top5: bySpecies.filter((s) => s.count > 0).slice(0, 5), empty: sum(series) === 0,
           };
         }
+        if (!options.iot) throw new AppError('IOT_NOT_READY');
         const [registered, watering, status, disconnected] = await Promise.all([
           deviceStat.countDeviceByPeriod(list), deviceStat.countWateringByTrigger(list), deviceStat.countDevicesAndOnline(now),
           deviceStat.getDisconnectedDevices(now, 20),

@@ -3,8 +3,6 @@ import {
   collection, doc, getCountFromServer, getDoc, getDocs, query, where, type Firestore, type Query, type QueryConstraint,
 } from 'firebase/firestore';
 import { fetchPage, toDate } from './firestore';
-import { mockPage } from './mock/paging';
-import type { MockStore, MockUser } from './mock/store';
 import type { Page, PageRequest } from './types';
 
 export type UserStatus = 'active' | 'locked';
@@ -12,7 +10,8 @@ export type UserRecord = {
   id: string; fullName: string; email: string; avatarUrl: string;
   role: string; status: UserStatus; createdAt: Date | null; lastLoginAt: Date | null;
 };
-export type UsageCounts = { plants: number; devices: number; diagnoses: number; chatSessions: number };
+/** `devices` = null khi không truy vấn dữ liệu IoT. */
+export type UsageCounts = { plants: number; devices: number | null; diagnoses: number };
 
 export interface UserRepository {
   /**
@@ -23,8 +22,8 @@ export interface UserRepository {
   getUserDetail(uid: string): Promise<UserRecord | null>;
   /** Số cây của người dùng (cột "Số cây"). */
   countPlantsByUser(uid: string): Promise<number>;
-  /** countUsage: số cây, thiết bị IoT, lượt chẩn đoán, phiên hội thoại (bước 7). */
-  countUsage(uid: string): Promise<UsageCounts>;
+  /** countUsage: số cây, thiết bị IoT, lượt chẩn đoán (bước 7). */
+  countUsage(uid: string, includeDevices?: boolean): Promise<UsageCounts>;
 }
 
 function fromFirestore(id: string, d: Record<string, unknown>): UserRecord {
@@ -57,49 +56,15 @@ export function createFirebaseUserRepository(db: Firestore): UserRepository {
     async countPlantsByUser(uid) {
       return count(collection(db, 'users', uid, 'plants'));
     },
-    async countUsage(uid) {
+    async countUsage(uid, includeDevices = true) {
       const plantsRef = collection(db, 'users', uid, 'plants');
       // Lượt chẩn đoán nằm dưới từng cây: đếm theo từng cây (số cây của một người dùng nhỏ).
       const plantIds = (await getDocs(plantsRef)).docs.map((d) => d.id);
-      const [devices, chatSessions, perPlant] = await Promise.all([
-        count(query(collection(db, 'devices'), where('ownerId', '==', uid))),
-        count(collection(db, 'users', uid, 'chatSessions')),
+      const [devices, perPlant] = await Promise.all([
+        includeDevices ? count(query(collection(db, 'devices'), where('ownerId', '==', uid))) : null,
         Promise.all(plantIds.map((pid) => count(collection(db, 'users', uid, 'plants', pid, 'diagnoses')))),
       ]);
-      return { plants: plantIds.length, devices, diagnoses: perPlant.reduce((a, b) => a + b, 0), chatSessions };
-    },
-  };
-}
-
-const fromMock = (u: MockUser): UserRecord => ({
-  id: u.id, fullName: u.fullName, email: u.email, avatarUrl: u.avatarUrl, role: u.role, status: u.status,
-  createdAt: new Date(u.createdAt), lastLoginAt: u.lastLoginAt === null ? null : new Date(u.lastLoginAt),
-});
-
-export function createMockUserRepository(store: MockStore, assertAdmin: () => void): UserRepository {
-  return {
-    async getAllUser(request) {
-      assertAdmin();
-      const rows = store.data.users.filter((u) => u.role === 'user' && (!request.filter || u.status === request.filter));
-      return mockPage(rows, request, fromMock, (u) => [u.fullName, u.email]);
-    },
-    async getUserDetail(uid) {
-      assertAdmin();
-      const u = store.data.users.find((x) => x.id === uid);
-      return u ? fromMock(u) : null;
-    },
-    async countPlantsByUser(uid) {
-      assertAdmin();
-      return store.data.plants.filter((p) => p.userId === uid).length;
-    },
-    async countUsage(uid) {
-      assertAdmin();
-      return {
-        plants: store.data.plants.filter((p) => p.userId === uid).length,
-        devices: store.data.devices.filter((d) => d.userId === uid).length,
-        diagnoses: store.data.diagnoses.filter((d) => d.userId === uid).length,
-        chatSessions: store.data.chatSessions.filter((c) => c.userId === uid).length,
-      };
+      return { plants: plantIds.length, devices, diagnoses: perPlant.reduce((a, b) => a + b, 0) };
     },
   };
 }

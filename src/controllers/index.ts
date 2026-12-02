@@ -1,4 +1,4 @@
-// Khởi tạo controller với backend theo môi trường (mock / emulator / dev / production).
+// Khởi tạo controller với backend Firebase (dev hoặc production theo mode build).
 import { backend } from '../services/backend';
 import { createAccountController } from './AccountController';
 import { createDiseaseController } from './DiseaseController';
@@ -8,5 +8,5 @@ import { createStatisticController } from './StatisticController';
 export const authService = backend.auth;
 export const statisticController = createStatisticController(backend.userStat, backend.plantStat, backend.deviceStat, backend.species);
 export const accountController = createAccountController(backend.users, backend.lockLogs, backend.callables);
-export const speciesController = createSpeciesController(backend.species, backend.callables, backend.storage);
+export const speciesController = createSpeciesController(backend.species, backend.callables);
 export const diseaseController = createDiseaseController(backend.diseases, backend.species, backend.callables, backend.storage);

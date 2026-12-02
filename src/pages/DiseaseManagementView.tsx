@@ -102,7 +102,7 @@ export function DiseaseManagementView() {
               <TableBody>
                 {list.items.map((r) => (
                   <TableRow key={r.id} hover>
-                    <TableCell><Avatar variant="rounded" src={r.data.imageUrl ?? undefined} alt={r.data.nameVi} /></TableCell>
+                    <TableCell><Avatar variant="rounded" src={r.thumbnailUrl ?? undefined} alt={r.data.nameVi} /></TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>{r.data.nameVi}</TableCell>
                     <TableCell><code>{r.data.aiLabel}</code></TableCell>
                     <TableCell>

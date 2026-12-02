@@ -8,7 +8,6 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     build: { target: 'es2022' },
-    // `npm test`: unit test (không cần emulator). Test trên Emulator chạy bằng `npm run test:emulator`.
-    test: { exclude: [...configDefaults.exclude, 'functions/test-emulator/**', 'functions/lib/**'] },
+    test: { exclude: [...configDefaults.exclude, 'functions/lib/**'] },
   };
 });

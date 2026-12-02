@@ -4,20 +4,15 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --mode mock --host 127.0.0.1",
+    "dev": "vite --mode production --host 127.0.0.1",
     "dev:firebase": "vite --mode development --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build --mode mock",
+    "build": "tsc --noEmit && vite build --mode production",
     "build:dev": "tsc --noEmit && vite build --mode development",
-    "build:production": "tsc --noEmit && vite build --mode production",
     "typecheck": "tsc --noEmit && tsc -p functions/tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "preview": "vite preview --host 127.0.0.1",
-    "dev:emulator": "vite --mode emulator --host 127.0.0.1",
-    "build:emulator": "tsc --noEmit && vite build --mode emulator",
-    "emulators": "npm --prefix functions run build && firebase emulators:start --project demo-leafy-admin",
-    "seed:emulator": "node functions/scripts/seed-emulator.mjs",
-    "test:emulator": "npm --prefix functions run build && firebase emulators:exec --project demo-leafy-admin --only auth,firestore,functions,database,storage \"vitest run --config vitest.emulator.config.ts\""
+    "deploy:hosting": "npm run build && firebase deploy --only hosting"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -33,7 +28,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.34.0",
-    "@firebase/rules-unit-testing": "~5.0.2",
     "@types/node": "^24.0.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

@@ -33,8 +33,8 @@ export function AdminLayout() {
           </Stack>
         </header>
         <main>
-          {environment.kind === 'mock' && (
-            <Alert severity="info" sx={{ mb: 3 }}>Dữ liệu minh họa được lưu trên trình duyệt. Không có kết nối Firebase.</Alert>
+          {environment.kind === 'production' && (
+            <Alert severity="warning" sx={{ mb: 3 }}>PRODUCTION – dữ liệu thật. Mọi thay đổi trên trang này được ghi thẳng vào Firestore của ứng dụng.</Alert>
           )}
           <Outlet />
         </main>

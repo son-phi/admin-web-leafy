@@ -59,9 +59,8 @@ export function AccountDetailDialog({ uid, onClose }: { uid: string; onClose: ()
             <Typography className="form-group-title">Thông tin sử dụng</Typography>
             <div className="usage-grid">
               <Item label="Số cây" value={detail.usage.plants} />
-              <Item label="Số thiết bị IoT" value={detail.usage.devices} />
+              <Item label="Số thiết bị IoT" value={detail.usage.devices ?? 'Chưa kích hoạt'} />
               <Item label="Số lượt chẩn đoán" value={detail.usage.diagnoses} />
-              <Item label="Số phiên hội thoại" value={detail.usage.chatSessions} />
             </div>
 
             <Typography className="form-group-title">Lịch sử khóa / mở khóa</Typography>

@@ -223,6 +223,33 @@ Chưa kiểm tra / giới hạn:
 
 # Kiểm tra local
 
+## Cập nhật 02/12/2026 — bỏ mock/Emulator, làm việc trên dữ liệu thật
+
+Theo yêu cầu người dùng: xóa chế độ mock (localStorage), Firebase Emulator, seed, test tích hợp Emulator và rules dev. `npm run dev`/`npm run build` dùng production `leafyapp-cf95a` (cần `.env.production.local` + `VITE_CONFIRM_PRODUCTION`). Thêm/sửa/xóa loài và bệnh **ghi thẳng Firestore production** bằng Web SDK (Rules production cho admin ghi). Khóa/mở khóa tài khoản cần Cloud Functions: tắt tới khi triển khai (`VITE_ENABLE_FUNCTIONS`). IoT vẫn tắt. `firebase.json` không còn khai báo rules để tránh deploy đè rules Android; bỏ index IoT khỏi `firestore.indexes.json`.
+
+Đối chiếu dữ liệu thật (đăng nhập admin trong trình duyệt, chỉ đọc, chưa ghi gì):
+- Loài cây: 47 loài, ảnh bìa bộ ảnh Android hiển thị; loài không ảnh hiện ô trống. ID loài là slug của `aiLabel` (vd. `aloe-vera`); web chuyển sang tạo ID theo quy ước này (`speciesIdFromLabel`), khớp 47/47 loài hiện có.
+- Bệnh cây: 6 bệnh, ID = `aiLabel`, chip loài đúng tên.
+- Tài khoản: 5 hồ sơ, số cây hiển thị. Cả 5 có `role: user`, kể cả tài khoản có claim admin: quyền web theo claim nên vẫn đúng, nhưng `role` không phản ánh admin.
+- Production lúc đầu không có index nào. Theo đồng ý của người dùng đã chạy `firebase deploy --only firestore:indexes --project leafyapp-cf95a` (chỉ index, không rules/dữ liệu; không `--force` nên không xóa index khác): 7 index ghép + 3 cấu hình collection group (`plants.speciesId`, `plants.createdAt`, `diagnoses.diseaseId`); đã bỏ các index IoT khỏi file.
+- Sau khi index build xong: Thống kê 5 người dùng (5 hoạt động / 0 khóa), 38 cây cá nhân (khớp khảo sát: 14 cây vườn schema cũ không tính), top 5 loài (Nha đam 13…); số cây theo loài, số lượt chẩn đoán (tổng 9 = 11 chẩn đoán trừ 2 kết quả khỏe mạnh `diseaseId = null`), lọc bệnh theo loài, tìm/lọc tài khoản đều chạy.
+- "Cây tạo mới theo thời gian" ban đầu lọc khoảng trên 2 trường (`speciesId > ''` và `createdAt`) cần dạng index khác; đổi sang chỉ lọc `createdAt` (cây vườn cũ không có `createdAt` nên vẫn bị loại). Index ghép `plants(speciesId, createdAt)` đã tạo nay không dùng, có thể xóa sau.
+
+Đã chạy: typecheck, lint, `npm test` 44/44, build.
+
+## Cập nhật 02/12/2026 — tương thích ảnh và thống kê (dung-dev)
+
+Ảnh danh mục (đối chiếu dữ liệu production đã khảo sát):
+- Hiển thị: danh sách dùng `coverImage.thumbnailUrl`, chi tiết/form dùng `coverImage.displayUrl`, rồi mới tới `imageUrl` (`catalogImageUrls`). Bản ghi có bộ ảnh Android (29/47 loài) nay hiển thị ảnh bìa; bản ghi `imageUrl = null` (18 loài, 6 bệnh) hiển thị không ảnh.
+- Thêm nút "Bỏ ảnh" (lưu `imageUrl = null`, `imagePath = ''`). Bộ ảnh Android vẫn khóa, không thay/xóa từ admin; form bệnh cũng khóa nếu có bộ ảnh.
+- Chỉ dọn ảnh do admin tải lên (`<folder>/admin_*`). Test Functions cũ (đã lỗi sẵn trên main) mong xóa `species/a.png` được sửa theo quy tắc này, thêm test không xóa ảnh Android/bộ ảnh.
+
+Thống kê:
+- Theo yêu cầu, web **không truy vấn dữ liệu IoT** (devices, iotShadows, wateringLogs). Cờ `VITE_ENABLE_IOT` (mặc định tắt): 2 thẻ thiết bị hiện "—", tab Thiết bị IoT hiện thông báo, chi tiết tài khoản hiện "Chưa kích hoạt" cho số thiết bị. Mã truy vấn IoT giữ nguyên để bật lại sau.
+- Thống kê người dùng/cây không đổi truy vấn: cây cá nhân lọc `speciesId > ''` (loại 14 cây vườn schema cũ), mốc thời gian theo `createdAt`.
+
+Đã chạy: typecheck, lint, `npm test` 56/56, `npm run test:emulator` 74/74 (8 file), build. Trình duyệt (mock): thẻ IoT "—", tab IoT thông báo, không biểu đồ; "Bỏ ảnh" lưu thành công, dòng mất ảnh. Chưa thử với dữ liệu Firestore thật.
+
 ## Cập nhật 02/12/2026 — danh mục ghi trực tiếp
 
 - `npm run typecheck`, `npm run lint`: đạt.

@@ -122,8 +122,13 @@ export function StatisticView() {
   // Bước 5–7: đổi loại thống kê / khoảng thời gian → tải lại.
   useEffect(() => {
     let active = true;
-    setLoading(true);
     setError('');
+    if (type === 'devices' && !statisticController.iotEnabled) { // không truy vấn dữ liệu IoT
+      setStat(undefined);
+      setLoading(false);
+      return () => { active = false; };
+    }
+    setLoading(true);
     statisticController.getStatistic(type, range)
       .then((s) => { if (active) setStat(s); })
       .catch((e) => { if (active) { setStat(undefined); setError(messageOf(e)); } })
@@ -155,8 +160,8 @@ export function StatisticView() {
           <StatCard label="Tổng số người dùng" value={overview.users} to="/accounts" />
           <StatCard label="Đăng ký mới trong tháng" value={overview.newUsersThisMonth} />
           <StatCard label="Tổng số cây trồng" value={overview.plants} />
-          <StatCard label="Thiết bị IoT đã đăng ký" value={overview.devices} />
-          <StatCard label="Thiết bị đang trực tuyến" value={overview.online} />
+          <StatCard label="Thiết bị IoT đã đăng ký" value={overview.devices ?? '—'} note={overview.devices === null ? 'Chưa kích hoạt dữ liệu IoT' : undefined} />
+          <StatCard label="Thiết bị đang trực tuyến" value={overview.online ?? '—'} note={overview.online === null ? 'Chưa kích hoạt dữ liệu IoT' : undefined} />
         </div>
       )}
 
@@ -187,6 +192,11 @@ export function StatisticView() {
 
         {rangeError && <Alert severity="warning" sx={{ mb: 2 }}>{rangeError}</Alert>}
         {error && <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" onClick={() => setVersion((v) => v + 1)}>Thử lại</Button>}>{error}</Alert>}
+        {type === 'devices' && !statisticController.iotEnabled && (
+          <Alert severity="info">
+            Thống kê thiết bị IoT tạm thời chưa kích hoạt vì cấu trúc dữ liệu IoT đang được hoàn thiện. Trang quản trị không đọc dữ liệu thiết bị cho tới khi bật lại.
+          </Alert>
+        )}
         {loading && <Box p={5} textAlign="center"><CircularProgress aria-label="Đang tải" /></Box>}
         {!loading && stat && (
           <>

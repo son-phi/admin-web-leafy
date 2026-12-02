@@ -1,4 +1,4 @@
-// Chọn bản cài đặt theo môi trường. Chế độ mock KHÔNG import services/firebase.ts nên không khởi tạo Firebase.
+// Backend duy nhất: Firebase (dev hoặc production theo mode build).
 import type { AccountLockLogRepository } from '../entities/AccountLockLogRepository';
 import type { DiseaseRepository } from '../entities/DiseaseRepository';
 import type { SpeciesRepository } from '../entities/SpeciesRepository';
@@ -9,7 +9,6 @@ import type { UserRepository } from '../entities/UserRepository';
 import type { AuthService } from './auth';
 import type { Callables } from './callables';
 import type { StorageService } from './storage';
-import { environment } from './environment';
 
 export type Backend = {
   auth: AuthService;
@@ -24,6 +23,6 @@ export type Backend = {
   deviceStat: DeviceStat;
 };
 
-export const backend: Backend = environment.kind === 'mock'
-  ? (await import('./backendMock')).createMockBackend()
-  : (await import('./backendFirebase')).createFirebaseBackend();
+import { createFirebaseBackend } from './backendFirebase';
+
+export const backend: Backend = createFirebaseBackend();

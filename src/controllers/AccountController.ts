@@ -4,6 +4,7 @@ import type { AccountLockLogRepository, LockLog } from '../entities/AccountLockL
 import type { PageRequest } from '../entities/types';
 import type { UsageCounts, UserRecord, UserRepository } from '../entities/UserRepository';
 import type { Callables } from '../services/callables';
+import { FUNCTIONS_ENABLED, IOT_ENABLED } from '../utils/features';
 import { AppError, MSG, toAppError } from '../utils/messages';
 import { validate } from '../utils/validation';
 
@@ -15,7 +16,10 @@ export type AccountDetail = {
   history: LockLog[];
 };
 
-export function createAccountController(users: UserRepository, lockLogs: AccountLockLogRepository, callables: Callables) {
+export function createAccountController(
+  users: UserRepository, lockLogs: AccountLockLogRepository, callables: Callables,
+  options: { iot: boolean; functions: boolean } = { iot: IOT_ENABLED, functions: FUNCTIONS_ENABLED },
+) {
   return {
     /** Bước 3–4: searchUsers(keyword, status) – `request.search`, `request.filter`. */
     async searchUsers(request: PageRequest) {
@@ -28,7 +32,7 @@ export function createAccountController(users: UserRepository, lockLogs: Account
     /** Bước 5–8: getUserDetail + countUsage + getLockHistory (gọi song song). */
     async getAccountDetail(uid: string): Promise<AccountDetail> {
       try {
-        const [user, usage, history] = await Promise.all([users.getUserDetail(uid), users.countUsage(uid), lockLogs.getLockHistory(uid)]);
+        const [user, usage, history] = await Promise.all([users.getUserDetail(uid), users.countUsage(uid, options.iot), lockLogs.getLockHistory(uid)]);
         if (!user) throw new AppError('ACCOUNT_NOT_FOUND');
         let lastLogin = user.lastLoginAt;
         if (!lastLogin) {
@@ -45,6 +49,7 @@ export function createAccountController(users: UserRepository, lockLogs: Account
      * Trả về thông báo lỗi hoặc null nếu được phép.
      */
     precheck(user: UserRecord, currentUid: string): string | null {
+      if (!options.functions) return MSG.FUNCTIONS_REQUIRED; // khóa thật cần Admin SDK (Cloud Functions)
       if (user.id === currentUid) return MSG.CANNOT_LOCK_SELF;
       if (user.role === 'admin') return MSG.CANNOT_LOCK_ADMIN;
       return null;

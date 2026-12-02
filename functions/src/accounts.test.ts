@@ -77,6 +77,12 @@ describe('setAccountStatus / getUserAuthInfo / onUserProfileWritten', () => {
     state.users.set('u3', { uid: 'u3', disabled: false, customClaims: { admin: true }, metadata: {} }); // claim admin, role chưa cập nhật
   });
 
+  it('runs on production (account functions only) but still requires the admin claim', async () => {
+    vi.stubEnv('GCLOUD_PROJECT', 'leafyapp-cf95a');
+    expect(await callInfo({ auth: admin, data: { uid: 'u1' } })).toMatchObject({ disabled: false });
+    await expect(callInfo({ auth: { uid: 'u9', token: {} }, data: { uid: 'u1' } })).rejects.toMatchObject({ code: 'permission-denied' });
+  });
+
   it('denies unauthenticated and non-admin callers', async () => {
     await expect(callStatus({ data: { uid: 'u1', action: 'UNLOCK' } })).rejects.toMatchObject({ code: 'unauthenticated' });
     await expect(callStatus({ auth: { uid: 'u9', token: {} }, data: { uid: 'u1', action: 'UNLOCK' } })).rejects.toMatchObject({ code: 'permission-denied' });

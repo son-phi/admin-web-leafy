@@ -80,6 +80,20 @@ export function isImagePath(folder: ImageFolder, path: string): boolean {
   return new RegExp(`^${folder}/[A-Za-z0-9_-]{1,128}[.](jpe?g|png|webp)$`).test(path);
 }
 
+/**
+ * ID document loài cây theo quy ước production: slug của mã nhãn AI, bỏ phần trong ngoặc.
+ * Ví dụ "African Violet (Saintpaulia ionantha)" → "african-violet", "Aloe Vera" → "aloe-vera".
+ */
+export function speciesIdFromLabel(aiLabel: string): string {
+  return aiLabel
+    .replace(/\([^)]*\)/g, ' ')
+    .normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 128);
+}
+
 export function requireAdmin(auth: { uid: string; token: Record<string, unknown> } | undefined): string {
   if (!auth) throw new Error('unauthenticated');
   if (auth.token.admin !== true) throw new Error('permission-denied');
@@ -113,6 +127,24 @@ export function canSaveImage(folder: ImageFolder, next: Record<string, unknown>,
   if (old && (old.coverImage != null || old.imageSchemaVersion != null) && !unchanged) return false;
   return unchanged || next.imagePath === '' || (typeof next.imagePath === 'string' && isImagePath(folder, next.imagePath));
 }
+const httpUrl = (v: unknown): string | null => (typeof v === 'string' && /^https?:\/\//.test(v) ? v : null);
+
+/**
+ * URL ảnh để HIỂN THỊ, tương thích cả hai kiểu dữ liệu trên production:
+ * - Bộ ảnh Android (`coverImage.thumbnailUrl` / `coverImage.displayUrl`, imageSchemaVersion ≥ 1);
+ * - Ảnh đơn (`imageUrl`, có thể null).
+ * Không dùng để ghi: các trường bộ ảnh do app Android quản lý, admin chỉ đọc.
+ */
+export function catalogImageUrls(raw: Record<string, unknown>): { thumbnailUrl: string | null; displayUrl: string | null } {
+  const cover = raw.coverImage && typeof raw.coverImage === 'object' ? (raw.coverImage as Record<string, unknown>) : {};
+  const single = httpUrl(raw.imageUrl);
+  const display = httpUrl(cover.displayUrl) ?? single ?? httpUrl(cover.thumbnailUrl);
+  return { thumbnailUrl: httpUrl(cover.thumbnailUrl) ?? display, displayUrl: display };
+}
+
+/** Bản ghi dùng bộ ảnh Android: admin giữ nguyên ảnh, không thay/xóa. */
+export const isGalleryManaged = (raw: Record<string, unknown>) => raw.coverImage != null || raw.imageSchemaVersion != null;
+
 export function isAdminOwnedImage(folder: ImageFolder, path: string): boolean {
   return isImagePath(folder, path) && path.startsWith(`${folder}/admin_`);
 }

@@ -1,8 +1,7 @@
 // Entity thống kê người dùng (biểu đồ 2.3.2.1): getUserOverview / getUserStat.
 // Mọi số liệu đếm bằng aggregation count(), không tải tài liệu.
 import { Timestamp, collection, getCountFromServer, query, where, type Firestore } from 'firebase/firestore';
-import { countInBuckets, type Bucket } from '../../utils/groupByPeriod';
-import type { MockStore } from '../mock/store';
+import { type Bucket } from '../../utils/groupByPeriod';
 
 export interface UserStat {
   /** Tổng số người dùng (role == 'user'). */
@@ -27,19 +26,6 @@ export function createFirebaseUserStat(db: Firestore): UserStat {
     async countUsersByStatus() {
       const [active, locked] = await Promise.all([count(['status', '==', 'active']), count(['status', '==', 'locked'])]);
       return { active, locked };
-    },
-  };
-}
-
-export function createMockUserStat(store: MockStore, assertAdmin: () => void): UserStat {
-  const members = () => { assertAdmin(); return store.data.users.filter((u) => u.role === 'user'); };
-  return {
-    async countUsers() { return members().length; },
-    async countNewUsers(start, end) { return members().filter((u) => u.createdAt >= start.getTime() && u.createdAt < end.getTime()).length; },
-    async countUserByPeriod(list) { return countInBuckets(members().map((u) => u.createdAt), list); },
-    async countUsersByStatus() {
-      const all = members();
-      return { active: all.filter((u) => u.status === 'active').length, locked: all.filter((u) => u.status === 'locked').length };
     },
   };
 }

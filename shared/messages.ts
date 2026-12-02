@@ -33,8 +33,15 @@ export const MSG = {
   NETWORK_ERROR: 'Không kết nối được máy chủ, vui lòng thử lại',
   SPECIES_DELETED: 'Xóa loài cây thành công',
   DISEASE_DELETED: 'Xóa bệnh cây thành công',
+  FUNCTIONS_REQUIRED: 'Chức năng này cần Cloud Functions, chưa được triển khai cho project này',
+  SPECIES_HAS_GALLERY: 'Loài cây có bộ ảnh do ứng dụng quản lý, không xóa được từ trang quản trị',
+  SPECIES_USED_BY_DISEASE: 'Không thể xóa loài cây đang được bệnh cây tham chiếu',
+  IOT_NOT_READY: 'Thống kê thiết bị IoT chưa được kích hoạt',
   IMAGE_REQUIRED: 'Vui lòng chọn ảnh minh họa',
   SPECIES_NOT_FOUND: 'Loài cây được chọn không còn trong danh mục, vui lòng tải lại',
+  SPECIES_MIN_IMAGES: 'Loài cây mới cần ít nhất 15 ảnh',
+  IMAGE_UPLOAD_INCOMPLETE: 'Đã lưu thông tin loài cây nhưng chưa tải xong tất cả ảnh. Mở “Sửa” để bổ sung ảnh còn thiếu.',
+  IMAGE_TOO_LARGE: 'Ảnh quá lớn hoặc không đọc được, vui lòng chọn ảnh khác',
   DISEASE_LABEL_IMMUTABLE: 'Mã nhãn bệnh phải trùng ID và không được thay đổi. Bản ghi cũ cần được chuyển đổi riêng.',
 } as const;
 
