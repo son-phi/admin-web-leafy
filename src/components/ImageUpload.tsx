@@ -20,7 +20,7 @@ export function ImageUpload({ label, currentUrl, file, error, disabled, onChange
 
   return (
     <Box>
-      <Typography variant="body2" color={error ? 'error' : 'text.secondary'} mb={1}>{label} *</Typography>
+      <Typography variant="body2" color={error ? 'error' : 'text.secondary'} mb={1}>{label} (không bắt buộc)</Typography>
       <Stack direction="row" spacing={2} alignItems="center">
         <Avatar variant="rounded" src={preview || undefined} alt={label} sx={{ width: 72, height: 72, bgcolor: '#e6efe8' }} />
         <Stack spacing={0.5} alignItems="flex-start">

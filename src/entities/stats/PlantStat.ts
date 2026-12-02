@@ -16,7 +16,8 @@ export interface PlantStat {
 const sortDesc = (rows: SpeciesCount[]) => rows.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'vi'));
 
 export function createFirebasePlantStat(db: Firestore): PlantStat {
-  const plants = collectionGroup(db, 'plants');
+  // V2 plants have speciesId; exclude legacy garden plants from these metrics.
+  const plants = query(collectionGroup(db, 'plants'), where('speciesId', '>', ''));
   const count = async (q: Query) => (await getCountFromServer(q)).data().count;
   return {
     countPlants: () => count(plants),

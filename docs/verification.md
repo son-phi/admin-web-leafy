@@ -221,7 +221,21 @@ Chưa kiểm tra / giới hạn:
 
 ---
 
-# Kiểm tra local — 23/11/2026
+# Kiểm tra local
+
+## Cập nhật 02/12/2026 — danh mục ghi trực tiếp
+
+- `npm run typecheck`, `npm run lint`: đạt.
+- `npm test`: 51 unit tests đạt; có ID bệnh bằng nhãn, từ chối đổi nhãn, chống trùng và stale update.
+- `npm run build`: đạt, còn cảnh báo kích thước bundle/dependency annotation.
+- Build Functions đạt. Chưa chạy lại toàn bộ HTTP callable/trigger integration trong đợt này.
+- 11 tests trong `functions/test-emulator/rules.test.ts` đạt trên Firestore/Auth/Storage/Database Emulator; **không chạy Functions Emulator** trong lần kiểm tra này. Đã kiểm tra direct writer lưu được, trùng ID bị từ chối, stale fingerprint, loài không tồn tại, quyền admin/user/anonymous, schema sai, nhãn bất biến, nhiều loài, bảo toàn và không cho sửa field mở rộng.
+- Rules không kiểm tra tồn tại toàn bộ affectedSpeciesIds; writer kiểm tra trong transaction. Trùng tên và mã loài được preflight, không phải uniqueness constraint chống mọi client/concurrent create. ID bệnh là khóa cố định, chống ghi đè tạo trùng trong transaction.
+- Lần thử suite mặc định bị chiếm cổng 8080. Đã chạy bản cô lập với cấu hình tạm ignored `.firebase/catalog-tests.json`: Firestore 18080, Auth 19099, Database 19000, Storage 19199. Không dừng dịch vụ đang chiếm cổng. Dùng JDK 25 đi kèm Android Studio bằng biến môi trường của lệnh, không đổi Java hệ thống. Các emulator tự dừng sau test.
+- Chưa browser QA hoặc thử Firebase cloud; không ghi production. Không đổi mã/schema/path IoT hay vườn chung; chỉ ghi đề xuất trong android-context.md.
+- Dữ liệu seed bệnh mới dùng ID nhãn. Mock localStorage cũ (`leafy-mock-v2`) không tự bị xóa/migration; bản cũ sai ID cần reset dữ liệu demo nếu muốn thử form sửa theo quy ước mới.
+
+## Báo cáo lịch sử — 23/11/2026
 
 ## Đã chạy
 

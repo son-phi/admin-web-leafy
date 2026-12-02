@@ -5,7 +5,7 @@ import { logger } from 'firebase-functions';
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { onCall } from 'firebase-functions/v2/https';
 import {
-  DISEASE_FIELDS, DeleteInput, SPECIES_FIELDS, SaveDiseaseInput, SaveSpeciesInput, fingerprint, isImagePath,
+  DISEASE_FIELDS, DeleteInput, SPECIES_FIELDS, SaveDiseaseInput, SaveSpeciesInput, fingerprint, canSaveImage, isAdminOwnedImage,
   type ImageFolder,
 } from '../../shared/catalog.js';
 import type { MsgKey } from '../../shared/messages.js';
@@ -20,7 +20,7 @@ export { getUserAuthInfo, onUserProfileWritten, setAccountStatus } from './accou
 
 /** Xóa ảnh danh mục trên Storage (deleteImage). Chỉ xóa trong đúng thư mục; lỗi không làm hỏng thao tác chính. */
 async function deleteImage(folder: ImageFolder, path: string) {
-  if (!path || !isImagePath(folder, path)) return;
+  if (!path || !isAdminOwnedImage(folder, path)) return;
   try {
     await getStorage().bucket().file(path).delete({ ignoreNotFound: true });
   } catch (error) {
@@ -44,19 +44,21 @@ type CatalogConfig = {
  */
 async function saveCatalog(actor: string, config: CatalogConfig, id: string | undefined, data: Record<string, unknown>, expected: string | undefined) {
   const imagePath = String(data.imagePath ?? '');
-  if (imagePath && !isImagePath(config.collection, imagePath)) fail('invalid-argument', 'INVALID_IMAGE');
 
   const db = getFirestore();
   const collection = db.collection(config.collection);
-  const ref = id ? collection.doc(id) : collection.doc();
+  const ref = id ? collection.doc(id) : config.collection === 'diseases' ? collection.doc(String(data.aiLabel)) : collection.doc();
   let oldImagePath = '';
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
+    if (!id && snap.exists) fail('already-exists', 'DISEASE_EXISTS');
     if (id) {
       if (!snap.exists) fail('not-found', 'NOT_FOUND');
+      if (config.collection === 'diseases' && (id !== data.aiLabel || snap.get('aiLabel') !== data.aiLabel)) fail('invalid-argument', 'DISEASE_LABEL_IMMUTABLE');
       if (expected !== fingerprint(config.fields, snap.data() ?? {})) fail('aborted', 'CONFLICT');
       oldImagePath = String(snap.get('imagePath') ?? '');
     }
+    if (!canSaveImage(config.collection, data, snap.exists ? snap.data() : undefined)) fail('invalid-argument', 'INVALID_IMAGE');
     for (const rule of config.unique(data)) {
       const duplicates = await tx.get(collection.where(rule.field, '==', rule.value).limit(2));
       if (duplicates.docs.some((d) => d.id !== ref.id)) fail('already-exists', rule.key);

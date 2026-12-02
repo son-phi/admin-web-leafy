@@ -7,9 +7,65 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.get('admin', false) == true; }
 
-    // Danh mục: mọi người dùng đăng nhập được đọc; ghi chỉ qua Cloud Functions.
-    match /species/{id} { allow read: if signedIn(); allow write: if false; }
-    match /diseases/{id} { allow read: if signedIn(); allow write: if false; }
+    // Dev: admin thêm/sửa trực tiếp. Xóa và quản lý Auth vẫn qua backend.
+    function text(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function optionalText(v, max) { return v == null || (v is string && v.size() <= max); }
+    function idText(v) { return v is string && v.matches('^[A-Za-z0-9_-]{1,128}$'); }
+    function image(d, folder) {
+      let unchanged = resource != null && d.imagePath == resource.data.imagePath && d.imageUrl == resource.data.imageUrl;
+      let gallery = resource != null && (resource.data.get('coverImage', null) != null || resource.data.get('imageSchemaVersion', null) != null);
+      return (d.imageUrl == null || (d.imageUrl is string && d.imageUrl.matches('^https?://.+')))
+        && d.imagePath is string && d.imagePath.size() <= 500
+        && (!gallery || unchanged)
+        && (unchanged || d.imagePath == '' || d.imagePath.matches('^' + folder + '/[A-Za-z0-9_-]{1,128}[.](jpe?g|png|webp)$'));
+    }
+    function meta(d) {
+      return text(d.searchName, 200) && d.updatedAt == request.time && d.updatedBy == request.auth.uid;
+    }
+    function between(v, low, high) { return v is number && v >= low && v <= high; }
+    function threshold(t) {
+      return t is map && t.keys().hasAll(['soilMoistureMin','soilMoistureMax','temperatureMin','temperatureMax','airHumidityMin','airHumidityMax','lightMin','lightMax'])
+        && t.keys().hasOnly(['soilMoistureMin','soilMoistureMax','temperatureMin','temperatureMax','airHumidityMin','airHumidityMax','lightMin','lightMax'])
+        && between(t.soilMoistureMin,0,100) && between(t.soilMoistureMax,t.soilMoistureMin,100)
+        && between(t.temperatureMin,-10,60) && between(t.temperatureMax,t.temperatureMin,60)
+        && between(t.airHumidityMin,0,100) && between(t.airHumidityMax,t.airHumidityMin,100)
+        && between(t.lightMin,0,100000) && between(t.lightMax,t.lightMin,100000);
+    }
+    function speciesFields() { return ['commonName','scientificName','aiLabel','imageUrl','imagePath','description','lightNeed','wateringCycleDays','fertilizingCycleDays','threshold','searchName','searchPrefixes','updatedAt','updatedBy']; }
+    function diseaseFields() { return ['nameVi','scientificName','aiLabel','imageUrl','imagePath','affectedSpeciesIds','causes','symptoms','treatmentMild','treatmentModerate','treatmentSevere','prevention','searchName','updatedAt','updatedBy']; }
+    function species(d) {
+      return d.keys().hasAll(speciesFields()) && text(d.commonName,200) && text(d.scientificName,200) && text(d.aiLabel,200)
+        && image(d,'species') && text(d.description,5000) && d.lightNeed in ['LOW','MEDIUM','HIGH','DIRECT']
+        && d.wateringCycleDays is int && between(d.wateringCycleDays,1,365)
+        && d.fertilizingCycleDays is int && between(d.fertilizingCycleDays,1,365)
+        && threshold(d.threshold) && d.searchPrefixes is list && d.searchPrefixes.size() <= 80 && meta(d);
+    }
+    function disease(d, id) {
+      return d.keys().hasAll(diseaseFields()) && text(d.nameVi,200) && optionalText(d.scientificName,200)
+        && idText(d.aiLabel) && d.aiLabel == id && d.aiLabel != 'healthy' && image(d,'diseases')
+        && d.affectedSpeciesIds is list && d.affectedSpeciesIds.size() > 0 && d.affectedSpeciesIds.size() <= 100
+        && d.affectedSpeciesIds.toSet().size() == d.affectedSpeciesIds.size()
+        && d.affectedSpeciesIds.join(',').matches('^[A-Za-z0-9_-]{1,128}(,[A-Za-z0-9_-]{1,128})*$')
+        && d.affectedSpeciesIds == d.affectedSpeciesIds.join(',').split(',')
+        && text(d.causes,5000) && text(d.symptoms,5000) && text(d.treatmentMild,5000)
+        && text(d.treatmentModerate,5000) && text(d.treatmentSevere,5000) && optionalText(d.prevention,5000) && meta(d);
+    }
+    match /species/{id} {
+      allow read: if signedIn();
+      allow create: if isAdmin() && idText(id) && species(request.resource.data)
+        && request.resource.data.createdAt == request.time && request.resource.data.keys().hasOnly(speciesFields().concat(['createdAt']));
+      allow update: if isAdmin() && species(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(speciesFields());
+      allow delete: if false;
+    }
+    match /diseases/{id} {
+      allow read: if signedIn();
+      allow create: if isAdmin() && disease(request.resource.data,id)
+        && request.resource.data.createdAt == request.time && request.resource.data.keys().hasOnly(diseaseFields().concat(['createdAt']));
+      allow update: if isAdmin() && disease(request.resource.data,id) && resource.data.aiLabel == request.resource.data.aiLabel
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(diseaseFields());
+      allow delete: if false;
+    }
 
     match /users/{uid} {
       allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
@@ -22,6 +78,7 @@ service cloud.firestore {
     match /{path=**}/wateringLogs/{id} { allow read: if isAdmin(); }
     match /{path=**}/chatSessions/{id} { allow read: if isAdmin(); }
     match /{path=**}/nodes/{id} { allow read: if isAdmin(); }
+    match /iotShadows/{id} { allow read: if isAdmin(); allow write: if false; }
     match /devices/{id} { allow read: if isAdmin(); }
   }
 }

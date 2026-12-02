@@ -184,8 +184,9 @@ for (let i = 1; i <= 10; i++) {
     const registeredAt = between(createdAt, NOW - 3 * DAY);
     // Trực tuyến: user 01–04; ngoại tuyến < 24h: 05; mất kết nối > 24h: 06, 07
     const lastSeen = i <= 4 ? NOW - int(10, 120) * 1000 : i === 5 ? NOW - 3 * 3600_000 : NOW - int(2, 20) * DAY;
-    bulk.set(db.doc(`devices/${deviceId}`), { userId: uid, name: `Bộ cảm biến ${fullName}`, registeredAt: ts(registeredAt), lastSeen: ts(lastSeen) });
+    bulk.set(db.doc(`devices/${deviceId}`), { ownerId: uid, name: `Bộ cảm biến ${fullName}`, createdAtMs: registeredAt });
     rtdbUpdates[`devices/${deviceId}/status/lastSeen`] = lastSeen;
+    bulk.set(db.doc(`iotShadows/${deviceId}`), { status: { online: i <= 4, lastSeenAtMs: lastSeen } });
     counters.devices++;
 
     for (const [idx, plant] of plants.entries()) {
@@ -201,8 +202,8 @@ for (let i = 1; i <= 10; i++) {
       const start = Math.max(registeredAt, plant.plantCreated);
       const end = Math.min(lastSeen, NOW);
       for (let t = start; t < end; t += int(2, 6) * DAY) {
-        bulk.set(db.collection(`users/${uid}/plants/${plant.plantId}/wateringLogs`).doc(), {
-          trigger: rand() < 0.65 ? 'AUTO' : 'MANUAL', startedAt: ts(t), durationSec: int(5, 30), deviceId, nodeId,
+        bulk.set(db.collection(`devices/${deviceId}/wateringLogs`).doc(), {
+          reason: rand() < 0.65 ? 'AUTO' : 'MANUAL', startedAtMs: t, durationMs: int(5, 30) * 1000, nodeId,
         });
         counters.wateringLogs++;
       }

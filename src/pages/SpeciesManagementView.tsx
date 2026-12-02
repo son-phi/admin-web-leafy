@@ -77,7 +77,7 @@ export function SpeciesManagementView() {
               <TableBody>
                 {list.items.map((r) => (
                   <TableRow key={r.id} hover>
-                    <TableCell><Avatar variant="rounded" src={r.data.imageUrl} alt={r.data.commonName} /></TableCell>
+                    <TableCell><Avatar variant="rounded" src={r.data.imageUrl ?? undefined} alt={r.data.commonName} /></TableCell>
                     <TableCell sx={{ fontWeight: 600 }}>{r.data.commonName}</TableCell>
                     <TableCell sx={{ fontStyle: 'italic' }}>{r.data.scientificName}</TableCell>
                     <TableCell align="right">{count(r.id)}</TableCell>

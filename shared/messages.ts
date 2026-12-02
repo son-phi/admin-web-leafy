@@ -35,6 +35,7 @@ export const MSG = {
   DISEASE_DELETED: 'Xóa bệnh cây thành công',
   IMAGE_REQUIRED: 'Vui lòng chọn ảnh minh họa',
   SPECIES_NOT_FOUND: 'Loài cây được chọn không còn trong danh mục, vui lòng tải lại',
+  DISEASE_LABEL_IMMUTABLE: 'Mã nhãn bệnh phải trùng ID và không được thay đổi. Bản ghi cũ cần được chuyển đổi riêng.',
 } as const;
 
 export type MsgKey = keyof typeof MSG;

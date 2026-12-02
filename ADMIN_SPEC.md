@@ -1,5 +1,14 @@
 # ADMIN_SPEC – Đặc tả Website quản trị Leafy (admin-web-leafy)
 
+> **Quyết định người dùng 02/12/2026 — ưu tiên hơn các mục lịch sử bên dưới:**
+> - ID bệnh = aiLabel, bất biến sau tạo; bệnh–loài nhiều–nhiều qua affectedSpeciesIds.
+> - Thêm/sửa species và diseases từ web dùng Firebase Web SDK trực tiếp trên dev/emulator, có Rules kiểm tra admin/field/type. Không cần callable cho hai thao tác này. Xóa danh mục, khóa/mở tài khoản và cấp quyền vẫn qua backend.
+> - Production không được ghi trong nhiệm vụ này. Dữ liệu cũ có ID khác aiLabel không tự migration.
+> - Giữ nguyên IoT/RTDB, trigger ngưỡng và vườn chung; chưa áp dụng thiết kế IoT mới.
+> - Không thêm thực thể Chậu. Hướng thiết kế để duyệt: một node gắn nhiều cây, một cây tối đa một node tại một thời điểm; lưu lịch sử gắn/tháo.
+> - Kiểm tra trùng tên/mã loài ở direct writer là preflight, không bảo đảm uniqueness khi hai admin tạo đồng thời hoặc bỏ qua UI. ID nhãn bệnh được bảo vệ bằng ID document. Kiểm tra tham chiếu nhiều loài thực hiện trong transaction client; Rules kiểm tra cấu trúc mảng, không kiểm tra tồn tại mọi phần tử.
+> Các mục D3, 4.1, 6–8 nói rằng mọi lần lưu danh mục bắt buộc qua callable là mô tả cũ, được thay bởi quyết định trên. Callable lưu danh mục giữ để tương thích và cũng tuân thủ ID bệnh mới.
+
 > **Nguồn sự thật:** tài liệu đồ án LEAFYAPP_V3, cụ thể là kịch bản **2.2.5.1 – 2.2.5.4**,
 > biểu đồ tuần tự **2.3.2.1 – 2.3.2.4** và lược đồ CSDL **2.4**. Khi code hiện tại
 > mâu thuẫn với tài liệu này thì **sửa code theo tài liệu**. Khi tài liệu này mâu thuẫn

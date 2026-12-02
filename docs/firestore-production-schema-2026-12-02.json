@@ -1,0 +1,1606 @@
+{
+  "project": "leafyapp-cf95a",
+  "database": "(default)",
+  "inspectedAt": "2026-12-02T05:26:18.511Z",
+  "readOnly": true,
+  "roots": [
+    "devices",
+    "diseases",
+    "gardens",
+    "iotEventKeys",
+    "iotIdempotency",
+    "iotInbox",
+    "iotOutbox",
+    "iotPlantLinks",
+    "iotPlantSettings",
+    "iotRateLimits",
+    "iotSampleWatermarks",
+    "iotShadows",
+    "iotThingsboardDevices",
+    "species",
+    "users"
+  ],
+  "collections": [
+    {
+      "collection": "species",
+      "sampled": 47,
+      "truncated": false,
+      "paths": [
+        "species/*"
+      ],
+      "fields": {
+        "aiLabel": {
+          "present": 47,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "threshold": {
+          "present": 47,
+          "types": [
+            "mapValue"
+          ]
+        },
+        "lightNeed": {
+          "present": 47,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "updatedBy": {
+          "present": 47,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "scientificName": {
+          "present": 47,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "searchName": {
+          "present": 47,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "createdAt": {
+          "present": 47,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "commonName": {
+          "present": 47,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "searchPrefixes": {
+          "present": 47,
+          "types": [
+            "arrayValue"
+          ]
+        },
+        "fertilizingCycleDays": {
+          "present": 47,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "description": {
+          "present": 47,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "treatmentCautions": {
+          "present": 47,
+          "types": [
+            "arrayValue"
+          ]
+        },
+        "wateringCycleDays": {
+          "present": 47,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "careGuide": {
+          "present": 47,
+          "types": [
+            "mapValue"
+          ]
+        },
+        "diseaseOverrides": {
+          "present": 47,
+          "types": [
+            "mapValue"
+          ]
+        },
+        "careTemplates": {
+          "present": 47,
+          "types": [
+            "arrayValue"
+          ]
+        },
+        "updatedAt": {
+          "present": 47,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "imageCount": {
+          "present": 29,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "coverImageId": {
+          "present": 29,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "imageSchemaVersion": {
+          "present": 29,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "imagePath": {
+          "present": 47,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "coverImage": {
+          "present": 29,
+          "types": [
+            "mapValue"
+          ]
+        },
+        "imageUrl": {
+          "present": 47,
+          "types": [
+            "stringValue",
+            "nullValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "diseases",
+      "sampled": 6,
+      "truncated": false,
+      "paths": [
+        "diseases/*"
+      ],
+      "fields": {
+        "aiLabel": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "updatedBy": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "causes": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "symptoms": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "searchName": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "createdAt": {
+          "present": 6,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "scientificName": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "affectedSpeciesIds": {
+          "present": 6,
+          "types": [
+            "arrayValue"
+          ]
+        },
+        "treatmentMild": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "nameVi": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "prevention": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "imageUrl": {
+          "present": 6,
+          "types": [
+            "nullValue"
+          ]
+        },
+        "safetyNote": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "treatmentModerate": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "treatmentSevere": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "plans": {
+          "present": 6,
+          "types": [
+            "mapValue"
+          ]
+        },
+        "requiresPesticide": {
+          "present": 6,
+          "types": [
+            "booleanValue"
+          ]
+        },
+        "imagePath": {
+          "present": 6,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "updatedAt": {
+          "present": 6,
+          "types": [
+            "timestampValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "users",
+      "sampled": 5,
+      "truncated": false,
+      "paths": [
+        "users/*"
+      ],
+      "fields": {
+        "lastLoginAt": {
+          "present": 5,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "searchPrefixes": {
+          "present": 5,
+          "types": [
+            "arrayValue"
+          ]
+        },
+        "status": {
+          "present": 5,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "role": {
+          "present": 5,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "searchName": {
+          "present": 5,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "createdAt": {
+          "present": 5,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "fullName": {
+          "present": 5,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "fcmTokens": {
+          "present": 5,
+          "types": [
+            "arrayValue"
+          ]
+        },
+        "email": {
+          "present": 5,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "avatarUrl": {
+          "present": 5,
+          "types": [
+            "stringValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "plants",
+      "sampled": 30,
+      "truncated": true,
+      "paths": [
+        "gardens/*/plants/*",
+        "users/*/plants/*"
+      ],
+      "fields": {
+        "imagePath": {
+          "present": 14,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "nickname": {
+          "present": 14,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "plantId": {
+          "present": 14,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "id": {
+          "present": 14,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "userId": {
+          "present": 30,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "dateAdded": {
+          "present": 14,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "gardenId": {
+          "present": 14,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "ownerId": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "plantedDate": {
+          "present": 16,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "imageUrl": {
+          "present": 16,
+          "types": [
+            "stringValue",
+            "nullValue"
+          ]
+        },
+        "healthStatus": {
+          "present": 16,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "speciesId": {
+          "present": 16,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "createdAt": {
+          "present": 16,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "useSpeciesThresholds": {
+          "present": 16,
+          "types": [
+            "booleanValue"
+          ]
+        },
+        "customThreshold": {
+          "present": 16,
+          "types": [
+            "nullValue"
+          ]
+        },
+        "lastCheckAt": {
+          "present": 16,
+          "types": [
+            "nullValue",
+            "timestampValue"
+          ]
+        },
+        "name": {
+          "present": 16,
+          "types": [
+            "stringValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "careSchedules",
+      "sampled": 20,
+      "truncated": true,
+      "paths": [
+        "users/*/plants/*/careSchedules/*"
+      ],
+      "fields": {
+        "active": {
+          "present": 20,
+          "types": [
+            "booleanValue"
+          ]
+        },
+        "nextDueAt": {
+          "present": 20,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "title": {
+          "present": 20,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "taskType": {
+          "present": 20,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "startAt": {
+          "present": 20,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "plantId": {
+          "present": 20,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "repeatIntervalDays": {
+          "present": 20,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "note": {
+          "present": 20,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "sourceDiagnosisId": {
+          "present": 13,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "occurrences": {
+          "present": 13,
+          "types": [
+            "integerValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "careLogs",
+      "sampled": 18,
+      "truncated": false,
+      "paths": [
+        "users/*/plants/*/careLogs/*"
+      ],
+      "fields": {
+        "note": {
+          "present": 18,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "taskType": {
+          "present": 18,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "performedAt": {
+          "present": 18,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "plantId": {
+          "present": 18,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "title": {
+          "present": 18,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "careScheduleId": {
+          "present": 18,
+          "types": [
+            "stringValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "diagnoses",
+      "sampled": 11,
+      "truncated": false,
+      "paths": [
+        "users/*/plants/*/diagnoses/*"
+      ],
+      "fields": {
+        "severity": {
+          "present": 11,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "aiLabel": {
+          "present": 11,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "imageUrl": {
+          "present": 11,
+          "types": [
+            "nullValue"
+          ]
+        },
+        "speciesId": {
+          "present": 11,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "lesionAreaPercent": {
+          "present": 11,
+          "types": [
+            "doubleValue"
+          ]
+        },
+        "createdAt": {
+          "present": 11,
+          "types": [
+            "timestampValue"
+          ]
+        },
+        "diseaseId": {
+          "present": 11,
+          "types": [
+            "stringValue",
+            "nullValue"
+          ]
+        },
+        "treatmentSnapshot": {
+          "present": 11,
+          "types": [
+            "mapValue",
+            "nullValue"
+          ]
+        },
+        "confidence": {
+          "present": 11,
+          "types": [
+            "doubleValue"
+          ]
+        },
+        "plantId": {
+          "present": 11,
+          "types": [
+            "stringValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "identifications",
+      "sampled": 4,
+      "truncated": false,
+      "paths": [
+        "users/*/identifications/*"
+      ],
+      "fields": {
+        "topCandidates": {
+          "present": 4,
+          "types": [
+            "arrayValue"
+          ]
+        },
+        "imageUrl": {
+          "present": 4,
+          "types": [
+            "nullValue"
+          ]
+        },
+        "confidence": {
+          "present": 4,
+          "types": [
+            "doubleValue"
+          ]
+        },
+        "aiLabel": {
+          "present": 4,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "speciesId": {
+          "present": 4,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "userId": {
+          "present": 4,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "createdAt": {
+          "present": 4,
+          "types": [
+            "timestampValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "lockHistory",
+      "sampled": 0,
+      "truncated": false,
+      "paths": [],
+      "fields": {}
+    },
+    {
+      "collection": "devices",
+      "sampled": 1,
+      "truncated": false,
+      "paths": [
+        "devices/*"
+      ],
+      "fields": {
+        "scope": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "thingsboardDeviceId": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "protocolVersion": {
+          "present": 1,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "ownerId": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "createdAtMs": {
+          "present": 1,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "scopeId": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "name": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "realPumpReservation": {
+          "present": 1,
+          "types": [
+            "nullValue"
+          ]
+        },
+        "hardwareModel": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "nodes",
+      "sampled": 2,
+      "truncated": false,
+      "paths": [
+        "devices/*/nodes/*"
+      ],
+      "fields": {
+        "desiredConfig": {
+          "present": 2,
+          "types": [
+            "mapValue"
+          ]
+        },
+        "linkVersion": {
+          "present": 2,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "stopCommandId": {
+          "present": 2,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "stopBarrier": {
+          "present": 2,
+          "types": [
+            "booleanValue"
+          ]
+        },
+        "speciesId": {
+          "present": 2,
+          "types": [
+            "stringValue",
+            "nullValue"
+          ]
+        },
+        "hardwareMode": {
+          "present": 2,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "plantRef": {
+          "present": 2,
+          "types": [
+            "mapValue",
+            "nullValue"
+          ]
+        },
+        "capabilities": {
+          "present": 2,
+          "types": [
+            "arrayValue"
+          ]
+        },
+        "lastUnlinkVersion": {
+          "present": 2,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "configChangedAtMs": {
+          "present": 2,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "reservationCommandId": {
+          "present": 2,
+          "types": [
+            "nullValue"
+          ]
+        },
+        "pins": {
+          "present": 2,
+          "types": [
+            "mapValue",
+            "nullValue"
+          ]
+        },
+        "appliedConfigVersion": {
+          "present": 2,
+          "types": [
+            "integerValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "sensorData",
+      "sampled": 10,
+      "truncated": true,
+      "paths": [
+        "devices/*/sensorData/*"
+      ],
+      "fields": {
+        "nodeId": {
+          "present": 10,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "lightLux": {
+          "present": 10,
+          "types": [
+            "nullValue"
+          ]
+        },
+        "airHumidityPct": {
+          "present": 10,
+          "types": [
+            "doubleValue",
+            "integerValue"
+          ]
+        },
+        "hardwareMode": {
+          "present": 10,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "receivedAtMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "timeQuality": {
+          "present": 10,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "soilMoisturePct": {
+          "present": 10,
+          "types": [
+            "doubleValue",
+            "integerValue"
+          ]
+        },
+        "airHumidityValid": {
+          "present": 10,
+          "types": [
+            "booleanValue"
+          ]
+        },
+        "soilValid": {
+          "present": 10,
+          "types": [
+            "booleanValue"
+          ]
+        },
+        "temperatureValid": {
+          "present": 10,
+          "types": [
+            "booleanValue"
+          ]
+        },
+        "temperatureC": {
+          "present": 10,
+          "types": [
+            "doubleValue",
+            "integerValue"
+          ]
+        },
+        "capturedAtMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "bootId": {
+          "present": 10,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "seq": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "lightValid": {
+          "present": 10,
+          "types": [
+            "booleanValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "wateringLogs",
+      "sampled": 10,
+      "truncated": true,
+      "paths": [
+        "devices/*/wateringLogs/*"
+      ],
+      "fields": {
+        "moistureBefore": {
+          "present": 10,
+          "types": [
+            "nullValue"
+          ]
+        },
+        "elapsedMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "nodeId": {
+          "present": 10,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "commandId": {
+          "present": 10,
+          "types": [
+            "stringValue",
+            "nullValue"
+          ]
+        },
+        "startUptimeMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "hardwareMode": {
+          "present": 10,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "durationMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "eventIds": {
+          "present": 10,
+          "types": [
+            "arrayValue"
+          ]
+        },
+        "receivedAtMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "sortAtMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "linkVersion": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "plantRef": {
+          "present": 10,
+          "types": [
+            "mapValue"
+          ]
+        },
+        "moistureAfter": {
+          "present": 10,
+          "types": [
+            "nullValue"
+          ]
+        },
+        "cycleId": {
+          "present": 10,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "endUptimeMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "endedAtMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "reason": {
+          "present": 10,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "startedAtMs": {
+          "present": 10,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "result": {
+          "present": 10,
+          "types": [
+            "stringValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "alerts",
+      "sampled": 3,
+      "truncated": false,
+      "paths": [
+        "devices/*/alerts/*"
+      ],
+      "fields": {
+        "type": {
+          "present": 3,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "severity": {
+          "present": 3,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "nodeId": {
+          "present": 3,
+          "types": [
+            "stringValue",
+            "nullValue"
+          ]
+        },
+        "dedupeKey": {
+          "present": 3,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "resolvedAtMs": {
+          "present": 3,
+          "types": [
+            "integerValue",
+            "nullValue"
+          ]
+        },
+        "openedAtMs": {
+          "present": 3,
+          "types": [
+            "integerValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "gardens",
+      "sampled": 3,
+      "truncated": false,
+      "paths": [
+        "gardens/*"
+      ],
+      "fields": {
+        "createdAt": {
+          "present": 2,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "inviteCode": {
+          "present": 3,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "name": {
+          "present": 3,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "id": {
+          "present": 2,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "ownerId": {
+          "present": 3,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "members": {
+          "present": 3,
+          "types": [
+            "arrayValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "user_plants",
+      "sampled": 1,
+      "truncated": false,
+      "paths": [
+        "users/*/user_plants/*"
+      ],
+      "fields": {
+        "imagePath": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "nickname": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "plantId": {
+          "present": 1,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "id": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "userId": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "dateAdded": {
+          "present": 1,
+          "types": [
+            "integerValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "iotPlantLinks",
+      "sampled": 1,
+      "truncated": false,
+      "paths": [
+        "iotPlantLinks/*"
+      ],
+      "fields": {
+        "nodeId": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "linkVersion": {
+          "present": 1,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "deviceId": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        },
+        "plantPath": {
+          "present": 1,
+          "types": [
+            "stringValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "iotPlantSettings",
+      "sampled": 3,
+      "truncated": false,
+      "paths": [
+        "iotPlantSettings/*"
+      ],
+      "fields": {
+        "version": {
+          "present": 3,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "customThresholds": {
+          "present": 3,
+          "types": [
+            "mapValue"
+          ]
+        },
+        "useSpeciesThresholds": {
+          "present": 3,
+          "types": [
+            "booleanValue"
+          ]
+        }
+      }
+    },
+    {
+      "collection": "iotShadows",
+      "sampled": 1,
+      "truncated": false,
+      "paths": [
+        "iotShadows/*"
+      ],
+      "fields": {
+        "status": {
+          "present": 1,
+          "types": [
+            "mapValue"
+          ]
+        },
+        "revision": {
+          "present": 1,
+          "types": [
+            "integerValue"
+          ]
+        },
+        "nodes": {
+          "present": 1,
+          "types": [
+            "mapValue"
+          ]
+        }
+      }
+    }
+  ],
+  "checks": {
+    "diseaseIdMismatch": 0,
+    "diseaseMissingSpecies": 0,
+    "speciesEmptyImage": 18,
+    "diseaseEmptyImage": 6,
+    "userMissingRole": 0,
+    "userMissingStatus": 0,
+    "userMissingCreatedAt": 0,
+    "plantsMissingSpecies": 14,
+    "diseaseHasSingleSpeciesId": 0,
+    "speciesDuplicateLabels": 0,
+    "diseasesDuplicateLabels": 0
+  },
+  "validation": {
+    "species": {
+      "sampled": 47,
+      "truncated": false,
+      "validForCurrentAdminForm": 29,
+      "issues": {
+        "imageUrl:invalid_type": 18
+      },
+      "imagePathRejectedByAdminPattern": 29
+    },
+    "diseases": {
+      "sampled": 6,
+      "truncated": false,
+      "validForCurrentAdminForm": 0,
+      "issues": {
+        "imageUrl:invalid_type": 6
+      },
+      "imagePathRejectedByAdminPattern": 0
+    }
+  },
+  "personalPlants": {
+    "groupSampled": 52,
+    "truncated": false,
+    "personalCountInSample": 38,
+    "gardenCountInSample": 14,
+    "missingSpeciesReferences": 0
+  },
+  "nestedFields": {
+    "nodes": {
+      "desiredConfig": [
+        "mapValue"
+      ],
+      "desiredConfig.enabled": [
+        "booleanValue"
+      ],
+      "desiredConfig.version": [
+        "integerValue"
+      ],
+      "desiredConfig.sourceVersion": [
+        "integerValue"
+      ],
+      "desiredConfig.timing": [
+        "mapValue"
+      ],
+      "desiredConfig.sourceType": [
+        "stringValue"
+      ],
+      "desiredConfig.thresholds": [
+        "mapValue",
+        "nullValue"
+      ],
+      "desiredConfig.wateringMode": [
+        "stringValue"
+      ],
+      "linkVersion": [
+        "integerValue"
+      ],
+      "stopCommandId": [
+        "stringValue"
+      ],
+      "stopBarrier": [
+        "booleanValue"
+      ],
+      "speciesId": [
+        "stringValue",
+        "nullValue"
+      ],
+      "hardwareMode": [
+        "stringValue"
+      ],
+      "plantRef": [
+        "mapValue",
+        "nullValue"
+      ],
+      "plantRef.scope": [
+        "stringValue"
+      ],
+      "plantRef.scopeId": [
+        "stringValue"
+      ],
+      "plantRef.userPlantId": [
+        "stringValue"
+      ],
+      "plantRef.plantCollection": [
+        "stringValue"
+      ],
+      "capabilities": [
+        "arrayValue"
+      ],
+      "lastUnlinkVersion": [
+        "integerValue"
+      ],
+      "configChangedAtMs": [
+        "integerValue"
+      ],
+      "reservationCommandId": [
+        "nullValue"
+      ],
+      "pins": [
+        "mapValue",
+        "nullValue"
+      ],
+      "pins.dht": [
+        "integerValue"
+      ],
+      "pins.soil": [
+        "integerValue"
+      ],
+      "pins.pump": [
+        "integerValue"
+      ],
+      "appliedConfigVersion": [
+        "integerValue"
+      ]
+    },
+    "wateringLogs": {
+      "moistureBefore": [
+        "nullValue"
+      ],
+      "elapsedMs": [
+        "integerValue"
+      ],
+      "nodeId": [
+        "stringValue"
+      ],
+      "commandId": [
+        "stringValue",
+        "nullValue"
+      ],
+      "startUptimeMs": [
+        "integerValue"
+      ],
+      "hardwareMode": [
+        "stringValue"
+      ],
+      "durationMs": [
+        "integerValue"
+      ],
+      "eventIds": [
+        "arrayValue"
+      ],
+      "receivedAtMs": [
+        "integerValue"
+      ],
+      "sortAtMs": [
+        "integerValue"
+      ],
+      "linkVersion": [
+        "integerValue"
+      ],
+      "plantRef": [
+        "mapValue"
+      ],
+      "plantRef.scope": [
+        "stringValue"
+      ],
+      "plantRef.scopeId": [
+        "stringValue"
+      ],
+      "plantRef.userPlantId": [
+        "stringValue"
+      ],
+      "moistureAfter": [
+        "nullValue"
+      ],
+      "cycleId": [
+        "stringValue"
+      ],
+      "endUptimeMs": [
+        "integerValue"
+      ],
+      "endedAtMs": [
+        "integerValue"
+      ],
+      "reason": [
+        "stringValue"
+      ],
+      "startedAtMs": [
+        "integerValue"
+      ],
+      "result": [
+        "stringValue"
+      ]
+    },
+    "iotPlantSettings": {
+      "version": [
+        "integerValue"
+      ],
+      "customThresholds": [
+        "mapValue"
+      ],
+      "customThresholds.waterBelowPct": [
+        "doubleValue"
+      ],
+      "customThresholds.tooWetPct": [
+        "doubleValue"
+      ],
+      "customThresholds.criticalLowPct": [
+        "doubleValue"
+      ],
+      "customThresholds.stopAtPct": [
+        "doubleValue"
+      ],
+      "useSpeciesThresholds": [
+        "booleanValue"
+      ]
+    },
+    "iotShadows": {
+      "status": [
+        "mapValue"
+      ],
+      "status.helloAtMs": [
+        "integerValue"
+      ],
+      "status.bootId": [
+        "stringValue"
+      ],
+      "status.lastSeenAtMs": [
+        "integerValue"
+      ],
+      "status.protocolVersion": [
+        "integerValue"
+      ],
+      "status.online": [
+        "booleanValue"
+      ],
+      "revision": [
+        "integerValue"
+      ],
+      "nodes": [
+        "mapValue"
+      ],
+      "nodes.node_1": [
+        "mapValue"
+      ],
+      "nodes.node_2": [
+        "mapValue"
+      ]
+    }
+  },
+  "deployedRules": {
+    "readStatus": 200,
+    "rulesetReadStatus": 200,
+    "releaseUpdatedAt": "2026-12-01T10:27:45.242768Z"
+  },
+  "deployedIndexes": {
+    "readStatus": 400,
+    "hasMore": false,
+    "items": []
+  }
+}

@@ -20,7 +20,7 @@ export function DiseaseDetailDialog({ record, diagnosisCount, speciesName, onClo
       <DialogTitle>{d.nameVi}</DialogTitle>
       <DialogContent dividers>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} mb={3}>
-          <Avatar variant="rounded" src={d.imageUrl} alt={d.nameVi} sx={{ width: 120, height: 120 }} />
+          <Avatar variant="rounded" src={d.imageUrl ?? undefined} alt={d.nameVi} sx={{ width: 120, height: 120 }} />
           <Stack spacing={1.5}>
             <Item label="Tên khoa học" value={d.scientificName} />
             <Item label="Mã nhãn trong mô hình AI" value={d.aiLabel} />

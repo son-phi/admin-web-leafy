@@ -8,7 +8,7 @@ import { mockPage } from './mock/paging';
 import type { MockStore } from './mock/store';
 import type { Page, PageRequest } from './types';
 
-export type SpeciesRecord = { id: string; data: Species; fingerprint: string };
+export type SpeciesRecord = { id: string; data: Species; fingerprint: string; galleryManaged?: boolean };
 export type SpeciesOption = { id: string; commonName: string };
 
 export interface SpeciesRepository {
@@ -23,7 +23,7 @@ export interface SpeciesRepository {
 }
 
 const toRecord = (id: string, raw: Record<string, unknown>): SpeciesRecord => ({
-  id, data: pickFields<Species>(SPECIES_FIELDS, raw), fingerprint: fingerprint(SPECIES_FIELDS, raw),
+  id, galleryManaged: raw.coverImage != null || raw.imageSchemaVersion != null, data: pickFields<Species>(SPECIES_FIELDS, raw), fingerprint: fingerprint(SPECIES_FIELDS, raw),
 });
 
 export function createFirebaseSpeciesRepository(db: Firestore): SpeciesRepository {

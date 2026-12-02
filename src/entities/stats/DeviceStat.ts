@@ -1,8 +1,8 @@
 // Entity thống kê thiết bị IoT: getDeviceOverview / getDeviceStat.
-// Danh sách thiết bị: Firestore `devices`; trạng thái kết nối: RTDB `devices/{id}/status/lastSeen` (4.2).
-import { endAt, get, limitToFirst, orderByChild, query as rtdbQuery, ref, startAt, type Database } from 'firebase/database';
+// Danh sách thiết bị: devices; trạng thái kết nối: iotShadows/{id}/status.
 import {
-  Timestamp, collection, collectionGroup, doc, getCountFromServer, getDoc, query, where, type Firestore, type Query } from 'firebase/firestore';
+  collection, collectionGroup, doc, getCountFromServer, getDoc, getDocs, limit, orderBy, query, where, type Firestore, type Query,
+} from 'firebase/firestore';
 import { ONLINE_THRESHOLD_MS } from '../../../shared/catalog';
 import { countInBuckets, type Bucket } from '../../utils/groupByPeriod';
 import type { MockStore } from '../mock/store';
@@ -22,35 +22,39 @@ export interface DeviceStat {
   getDisconnectedDevices(now: Date, max: number): Promise<DisconnectedDevice[]>;
 }
 
-export function createFirebaseDeviceStat(db: Firestore, rtdb: Database): DeviceStat {
+// Production contract verified 02/12/2026: milliseconds, ownerId and Firestore shadows.
+export function createFirebaseDeviceStat(db: Firestore): DeviceStat {
   const count = async (q: Query) => (await getCountFromServer(q)).data().count;
-  const inBucket = (field: string, b: Bucket) => [where(field, '>=', Timestamp.fromDate(b.start)), where(field, '<', Timestamp.fromDate(b.end))];
-  const statusQuery = () => rtdbQuery(ref(rtdb, 'devices'), orderByChild('status/lastSeen'));
+  const inBucket = (field: string, b: Bucket) => [where(field, '>=', b.start.getTime()), where(field, '<', b.end.getTime())];
+  const shadows = collection(db, 'iotShadows');
   return {
     async countDevicesAndOnline(now) {
       const [total, online] = await Promise.all([
         count(collection(db, 'devices')),
-        // Truy vấn có chỉ mục `.indexOn: status/lastSeen`; chỉ trả về thiết bị đang trực tuyến.
-        get(rtdbQuery(statusQuery(), startAt(now.getTime() - ONLINE_THRESHOLD_MS))).then((s) => s.size),
+        count(query(shadows, where('status.online', '==', true),
+          where('status.lastSeenAtMs', '>=', now.getTime() - ONLINE_THRESHOLD_MS),
+          where('status.lastSeenAtMs', '<=', now.getTime()))),
       ]);
       return { total, online };
     },
-    countDeviceByPeriod: (list) => Promise.all(list.map((b) => count(query(collection(db, 'devices'), ...inBucket('registeredAt', b))))),
+    countDeviceByPeriod: (list) => Promise.all(list.map((b) => count(query(collection(db, 'devices'), ...inBucket('createdAtMs', b))))),
     async countWateringByTrigger(list) {
       const logs = collectionGroup(db, 'wateringLogs');
-      const byTrigger = (trigger: string) => Promise.all(list.map((b) => count(query(logs, where('trigger', '==', trigger), ...inBucket('startedAt', b)))));
-      const [auto, manual] = await Promise.all([byTrigger('AUTO'), byTrigger('MANUAL')]);
+      const byReason = (reason: string) => Promise.all(list.map((b) => count(query(logs, where('reason', '==', reason), ...inBucket('startedAtMs', b)))));
+      const [auto, manual] = await Promise.all([byReason('AUTO'), byReason('MANUAL')]);
       return { auto, manual };
     },
     async getDisconnectedDevices(now, max) {
-      // startAt(1): bỏ qua thiết bị chưa từng báo trạng thái.
-      const snap = await get(rtdbQuery(statusQuery(), startAt(1), endAt(now.getTime() - DISCONNECTED_MS), limitToFirst(max)));
-      const ids: { id: string; lastSeen: number }[] = [];
-      snap.forEach((child) => { ids.push({ id: child.key!, lastSeen: Number(child.child('status/lastSeen').val()) }); });
-      return Promise.all(ids.map(async ({ id, lastSeen }) => {
-        const d = await getDoc(doc(db, 'devices', id));
-        return { id, name: String(d.get('name') ?? id), userId: String(d.get('userId') ?? ''), lastSeen: new Date(lastSeen) };
+      const snap = await getDocs(query(shadows, where('status.lastSeenAtMs', '>', 0),
+        where('status.lastSeenAtMs', '<', now.getTime() - DISCONNECTED_MS),
+        orderBy('status.lastSeenAtMs'), limit(max)));
+      const rows = await Promise.all(snap.docs.map(async (shadow) => {
+        const device = await getDoc(doc(db, 'devices', shadow.id));
+        if (!device.exists()) return null;
+        return { id: device.id, name: String(device.get('name') ?? device.id),
+          userId: String(device.get('ownerId') ?? ''), lastSeen: new Date(Number(shadow.get('status.lastSeenAtMs'))) };
       }));
+      return rows.filter((row): row is DisconnectedDevice => row !== null);
     },
   };
 }

@@ -31,7 +31,6 @@ export async function saveWithImage<T>({ schema, folder, storage, raw, file, sen
     if (e.key) throw e; // lỗi cấp biểu mẫu (ngưỡng không hợp lệ)
     fieldErrors = e.fields;
   }
-  if (!file && !raw.imageUrl) fieldErrors = { ...fieldErrors, imageUrl: MSG.IMAGE_REQUIRED };
   if (file) {
     try { validateImageFile(file); } catch { fieldErrors = { ...fieldErrors, imageUrl: MSG.INVALID_IMAGE }; }
   }

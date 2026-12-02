@@ -52,10 +52,10 @@ export function DiseaseFormDialog({ record, speciesOptions, onClose, onSaved }: 
       required={opts.required ?? true}
       multiline={opts.multiline}
       minRows={opts.multiline ? 3 : undefined}
-      disabled={busy}
+      disabled={busy || (key === 'aiLabel' && Boolean(record))}
       value={draft[key]}
       error={Boolean(fieldErrors[key])}
-      helperText={fieldErrors[key]}
+      helperText={fieldErrors[key] || (key === 'aiLabel' ? 'Mã nhãn là ID bệnh; không thay đổi sau khi tạo.' : undefined)}
       onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
     />
   );

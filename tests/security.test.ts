@@ -143,11 +143,11 @@ describe('mock backend + controllers', () => {
     await controller.updateSpecies('trau-ba', { ...own.data, description: 'Sửa chính nó' }, own.fingerprint, null);
   });
 
-  it('validates images: required, type/size (7d), folder of imagePath; uploads before saving', async () => {
+  it('validates optional images, type/size (7d), folder of imagePath; uploads before saving', async () => {
     const { backend, controller } = await setup();
     await backend.auth.login('admin@example.test', '');
-    const noImage = await controller.addSpecies({ ...species, commonName: 'Không ảnh', aiLabel: 'no_img', imageUrl: '', imagePath: '' }, null).catch((e) => e);
-    expect(noImage.fields.imageUrl).toBe('Vui lòng chọn ảnh minh họa');
+    const noImage = await controller.addSpecies({ ...species, commonName: 'Không ảnh', aiLabel: 'no_img', imageUrl: '', imagePath: '' }, null);
+    expect((await backend.species.getSpeciesById(noImage.id))?.data.imageUrl).toBeNull();
     const gif = new File(['x'], 'a.gif', { type: 'image/gif' });
     await expect(controller.addSpecies({ ...species, commonName: 'Ảnh GIF', aiLabel: 'gif' }, gif)).rejects.toThrow('Ảnh không hợp lệ');
     const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'a.png', { type: 'image/png' });
@@ -155,7 +155,7 @@ describe('mock backend + controllers', () => {
     await expect(controller.addSpecies({ ...species, commonName: 'Đường dẫn lạ', aiLabel: 'path', imagePath: 'diseases/x.png' }, null)).rejects.toThrow('Ảnh không hợp lệ');
     const png = new File(['x'], 'a.png', { type: 'image/png' });
     const { id } = await controller.addSpecies({ ...species, commonName: 'Có ảnh', aiLabel: 'with_img', imageUrl: '', imagePath: '' }, png);
-    expect((await backend.species.getSpeciesById(id))?.data.imagePath).toMatch(/^species\/[a-f0-9]+\.png$/);
+    expect((await backend.species.getSpeciesById(id))?.data.imagePath).toMatch(/^species\/admin_[a-f0-9]+\.png$/);
   });
 
   it('blocks deleting a species still planted (18a) and deletes an unused one', async () => {
@@ -203,6 +203,9 @@ describe('mock backend + controllers', () => {
     expect(Object.keys(empty.fields)).toEqual(expect.arrayContaining(['affectedSpeciesIds', 'causes']));
 
     const { id } = await diseases.addDisease(base, null);
+    expect(id).toBe(base.aiLabel);
+    const created = (await backend.diseases.getDiseaseById(id))!;
+    await expect(diseases.updateDisease(id, { ...base, aiLabel: 'changed_label' }, created.fingerprint, null)).rejects.toThrow('Mã nhãn bệnh phải trùng ID');
     expect(await diseases.deleteDisease(id)).toBe('Xóa bệnh cây thành công');
     expect(await backend.diseases.getDiseaseById(id)).toBeNull();
   });

@@ -4,10 +4,18 @@ import { readFileSync } from 'node:fs';
 import {
   assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { ref as rtdbRef, get as rtdbGet, set as rtdbSet } from 'firebase/database';
 import { getBytes, ref as storageRef, uploadBytes } from 'firebase/storage';
-import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, it, expect } from 'vitest';
+import type { Auth } from 'firebase/auth';
+import type { Firestore } from 'firebase/firestore';
+import { createFirestoreCatalogWrites } from '../../src/services/catalogFirestore';
+import { SPECIES_FIELDS, pickFields, type Species, DISEASE_FIELDS, fingerprint } from '../../shared/catalog';
+
+import { createFirebaseDeviceStat } from '../../src/entities/stats/DeviceStat';
+import { createFirebasePlantStat } from '../../src/entities/stats/PlantStat';
+import { createFirebaseUserRepository } from '../../src/entities/UserRepository';
 
 const ON_EMULATOR = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
 const PROJECT = 'demo-leafy-admin';
@@ -51,6 +59,106 @@ describe.skipIf(!ON_EMULATOR)('Security Rules trên Emulator', () => {
   const admin = () => env.authenticatedContext('a1', { admin: true });
 
   describe('Firestore', () => {
+    const validSpecies = () => ({
+      commonName:'Test', scientificName:'Test plant', aiLabel:'test', imageUrl:'https://example.test/a.png', imagePath:'', description:'Test',
+      lightNeed:'LOW', wateringCycleDays:7, fertilizingCycleDays:30,
+      threshold:{soilMoistureMin:10,soilMoistureMax:70,temperatureMin:10,temperatureMax:40,airHumidityMin:20,airHumidityMax:90,lightMin:10,lightMax:500},
+      searchName:'test', searchPrefixes:['t','te','tes','test'], createdAt:serverTimestamp(), updatedAt:serverTimestamp(), updatedBy:'a1',
+    });
+    const validDisease = () => ({
+      nameVi:'Test disease', scientificName:null, aiLabel:'test_disease', imageUrl:'https://example.test/a.png', imagePath:'',
+      affectedSpeciesIds:['s1'], causes:'Test', symptoms:'Test', treatmentMild:'Test', treatmentModerate:'Test', treatmentSevere:'Test', prevention:null,
+      searchName:'test disease', createdAt:serverTimestamp(), updatedAt:serverTimestamp(), updatedBy:'a1',
+    });
+    it('admin creates/updates valid catalog directly; rejects invalid data, extension changes and delete', async () => {
+      const db = admin().firestore();
+      const ref = doc(db,'species/direct');
+      await assertSucceeds(setDoc(ref,validSpecies()));
+      await assertSucceeds(updateDoc(ref,{description:'Edited',updatedAt:serverTimestamp(),updatedBy:'a1'}));
+      await assertFails(updateDoc(ref,{wateringCycleDays:0,updatedAt:serverTimestamp()}));
+      await assertFails(updateDoc(ref,{threshold:{...validSpecies().threshold,lightMin:600},updatedAt:serverTimestamp()}));
+      await assertFails(updateDoc(ref,{role:'admin',updatedAt:serverTimestamp()}));
+      await assertFails(updateDoc(ref,{updatedBy:'someone-else',updatedAt:serverTimestamp()}));
+      await assertFails(deleteDoc(ref));
+      await assertFails(setDoc(doc(user().firestore(),'species/direct-user'),validSpecies()));
+      await assertFails(setDoc(doc(anon().firestore(),'species/direct-anon'),validSpecies()));
+    });
+    it('enforces disease ID = immutable aiLabel and an array of distinct species ids', async () => {
+      const db = admin().firestore();
+      await assertFails(setDoc(doc(db,'diseases/random-id'),validDisease()));
+      const ref = doc(db,'diseases/test_disease');
+      await assertSucceeds(setDoc(ref,validDisease()));
+      await assertFails(updateDoc(ref,{aiLabel:'changed',updatedAt:serverTimestamp()}));
+      await assertFails(updateDoc(ref,{affectedSpeciesIds:'s1',updatedAt:serverTimestamp()}));
+      await assertFails(updateDoc(ref,{affectedSpeciesIds:['s1','s1'],updatedAt:serverTimestamp()}));
+      await assertFails(updateDoc(ref,{affectedSpeciesIds:[1],updatedAt:serverTimestamp()}));
+      await assertFails(updateDoc(ref,{affectedSpeciesIds:[],updatedAt:serverTimestamp()}));
+      await assertSucceeds(updateDoc(ref,{affectedSpeciesIds:['s1','s2'],updatedAt:serverTimestamp()}));
+      await env.withSecurityRulesDisabled(async ctx => { await updateDoc(doc(ctx.firestore(),'diseases/test_disease'),{plans:{MILD:{note:'preserved'}}}); });
+      await assertSucceeds(updateDoc(ref,{symptoms:'Updated',updatedAt:serverTimestamp()}));
+      await assertFails(updateDoc(ref,{plans:{},updatedAt:serverTimestamp()}));
+    });
+    it('preserves Android gallery paths and metadata; allows null images but rejects forged paths', async () => {
+      const db = admin().firestore() as unknown as Firestore;
+      const auth = { currentUser:{uid:'a1',getIdTokenResult:async()=>({claims:{admin:true}})} } as unknown as Auth;
+      const discarded: string[] = [];
+      const writer = createFirestoreCatalogWrites(db,auth,{discardImage:async p=>{discarded.push(p);},uploadImage:async()=>{throw new Error('not used');}});
+      const gallery = {...validSpecies(), imagePath:'species/s1/images/cover/display.webp', coverImage:{displayUrl:'https://example.test/a.png',thumbnailUrl:'https://example.test/t.png'}, coverImageId:'cover',imageCount:2,imageSchemaVersion:1};
+      await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(),'species/gallery'),gallery); });
+      const data = pickFields<Species>(SPECIES_FIELDS,gallery);
+      await writer.saveSpecies({id:'gallery',data:{...data,description:'Edited'},fingerprint:fingerprint(SPECIES_FIELDS,gallery)});
+      const saved = (await getDoc(doc(db,'species/gallery'))).data()!;
+      expect(saved.coverImage).toEqual(gallery.coverImage);
+      expect(saved.imagePath).toBe(gallery.imagePath);
+      expect(discarded).toEqual([]);
+      await assertFails(updateDoc(doc(db,'species/gallery'),{imagePath:'species/admin_new.png',imageUrl:'https://example.test/new.png',updatedAt:serverTimestamp()}));
+      await expect(writer.saveSpecies({data:{...data,commonName:'Forged',aiLabel:'forged'}})).rejects.toMatchObject({key:'INVALID_IMAGE'});
+      await assertFails(setDoc(doc(db,'species/forged'),{...validSpecies(),imagePath:gallery.imagePath}));
+      await assertSucceeds(setDoc(doc(db,'species/no-image'),{...validSpecies(),imageUrl:null}));
+      await assertSucceeds(setDoc(doc(db,'diseases/test_disease'),{...validDisease(),imageUrl:null}));
+      await assertFails(updateDoc(doc(db,'species/no-image'),{imageUrl:'javascript:alert(1)',updatedAt:serverTimestamp()}));
+    });
+
+    it('queries production-shaped stats with millisecond boundaries and excludes legacy gardens', async () => {
+      const now = new Date('2026-12-02T12:00:00Z');
+      const start = now.getTime() - 3600000;
+      await env.withSecurityRulesDisabled(async ctx => {
+        const db = ctx.firestore();
+        await setDoc(doc(db,'devices/dev1'),{name:'Device',ownerId:'u1',createdAtMs:start});
+        await setDoc(doc(db,'devices/dev2'),{name:'Old',ownerId:'u2',createdAtMs:start-1});
+        await setDoc(doc(db,'iotShadows/dev1'),{status:{online:true,lastSeenAtMs:now.getTime()-1000}});
+        await setDoc(doc(db,'iotShadows/dev2'),{status:{online:false,lastSeenAtMs:now.getTime()-2*86400000}});
+        for (const [id,reason,time] of [['a','AUTO',start],['m','MANUAL',start+1],['end','AUTO',now.getTime()],['other','UNKNOWN',start+2]] as const)
+          await setDoc(doc(db,'devices/dev1/wateringLogs/'+id),{reason,startedAtMs:time});
+        await setDoc(doc(db,'gardens/g1/plants/legacy'),{nickname:'Old',dateAdded:start});
+      });
+      const db = admin().firestore() as unknown as Firestore;
+      const stat = createFirebaseDeviceStat(db);
+      const list = [{label:'test',start:new Date(start),end:now}];
+      expect(await stat.countDeviceByPeriod(list)).toEqual([1]);
+      expect(await stat.countWateringByTrigger(list)).toEqual({auto:[1],manual:[1]});
+      expect(await stat.countDevicesAndOnline(now)).toEqual({total:2,online:1});
+      expect(await stat.getDisconnectedDevices(now,20)).toMatchObject([{id:'dev2',userId:'u2'}]);
+      expect(await createFirebasePlantStat(db).countPlants()).toBe(1);
+      expect((await createFirebaseUserRepository(db).countUsage('u1')).devices).toBe(1);
+      await assertFails(getDocs(collection(user().firestore(),'iotShadows')));
+      await assertFails(setDoc(doc(db,'iotShadows/forged'),{status:{online:true}}));
+    });
+
+    it('direct writer works without Functions and rejects duplicate, stale and missing species updates', async () => {
+      const db = admin().firestore() as unknown as Firestore;
+      const auth = { currentUser:{uid:'a1',getIdTokenResult:async()=>({claims:{admin:true}})} } as unknown as Auth;
+      const writer = createFirestoreCatalogWrites(db,auth,{discardImage:async()=>{},uploadImage:async()=>{throw new Error('not used');}});
+      const { nameVi,scientificName,aiLabel,imageUrl,imagePath,affectedSpeciesIds,causes,symptoms,treatmentMild,treatmentModerate,treatmentSevere,prevention } = validDisease();
+      const data = {nameVi,scientificName,aiLabel,imageUrl,imagePath,affectedSpeciesIds,causes,symptoms,treatmentMild,treatmentModerate,treatmentSevere,prevention};
+      expect(await writer.saveDisease({data})).toEqual({id:'test_disease'});
+      await expect(writer.saveDisease({data})).rejects.toMatchObject({key:'DISEASE_EXISTS'});
+      await expect(writer.saveDisease({id:'test_disease',data,fingerprint:'stale'})).rejects.toMatchObject({key:'CONFLICT'});
+      const expected = fingerprint(DISEASE_FIELDS,data);
+      await expect(writer.saveDisease({id:'test_disease',data:{...data,affectedSpeciesIds:['missing']},fingerprint:expected})).rejects.toMatchObject({key:'SPECIES_NOT_FOUND'});
+      await writer.saveDisease({id:'test_disease',data:{...data,symptoms:'Changed'},fingerprint:expected});
+      expect((await getDoc(doc(db,'diseases/test_disease'))).get('symptoms')).toBe('Changed');
+    });
     it('người chưa đăng nhập không đọc được danh mục', async () => {
       await assertFails(getDoc(doc(anon().firestore(), 'species/s1')));
       await assertFails(getDoc(doc(anon().firestore(), 'diseases/d1')));

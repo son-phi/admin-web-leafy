@@ -73,11 +73,12 @@ export function SpeciesFormDialog({ record, onClose, onSaved }: Props) {
             {field('aiLabel', 'Mã nhãn trong mô hình AI')}
           </div>
           <Box mt={3}>
+            {record?.galleryManaged && <Alert severity="info">Loài này có bộ ảnh. Khi sửa thông tin, bộ ảnh được giữ nguyên; thay ảnh bìa cần thực hiện trong luồng quản lý bộ ảnh.</Alert>}
             <ImageUpload
               label="Ảnh minh họa"
               currentUrl={draft.imageUrl}
               file={file}
-              disabled={busy}
+              disabled={busy || record?.galleryManaged}
               error={fieldErrors.imageUrl}
               onChange={(f) => { setFile(f); setFieldErrors((errors) => { const next = { ...errors }; delete next.imageUrl; return next; }); }}
             />

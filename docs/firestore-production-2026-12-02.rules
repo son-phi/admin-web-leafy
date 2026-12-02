@@ -1,0 +1,132 @@
+rules_version = '2';
+// Firestore Security Rules – LeafyApp
+// Triển khai: Firebase Console → Firestore → Rules (dán toàn bộ file) → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+    // Quản trị viên: custom claim `admin = true` (gán qua Firebase Admin SDK)
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.admin == true;
+    }
+
+    // ---------------------------------------------------------
+    // 1. USERS – mỗi người chỉ đọc/ghi dữ liệu của mình
+    //    users/{uid}/plants/{plantId}/(careSchedules|careLogs|diagnoses)
+    //    users/{uid}/identifications/{id}
+    //    và các collection cũ (user_plants, care_tasks, task_history, disease_logs)
+    // ---------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      // role/status/lockedAt chỉ admin đổi (khóa tài khoản, phân quyền) – người dùng không tự nâng quyền
+      allow create: if isOwner(userId)
+        && request.resource.data.get('role', 'user') == 'user'
+        && request.resource.data.get('status', 'active') == 'active';
+      allow update: if (isOwner(userId)
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status']))
+        || isAdmin();
+      allow delete: if isOwner(userId);
+
+      match /{collection}/{document=**} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isOwner(userId) && !(collection in ['user_plants', 'plants', 'lockHistory']);
+      }
+      match /plants/{plantId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isOwner(userId) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['userId', 'speciesId']);
+        allow delete: if false; // Atomic backend link check required for V2 too.
+        match /{child}/{document=**} {
+          allow read: if isOwner(userId) || isAdmin();
+          allow write: if isOwner(userId);
+        }
+      }
+      match /user_plants/{plantId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId);
+        allow update: if isOwner(userId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname', 'imagePath']);
+        allow delete: if false; // Backend checks unique link transaction before deletion.
+      }
+    }
+
+    // Admin collection-group reads retained from the V2 app rules.
+    match /{path=**}/plants/{id} { allow read: if isAdmin(); }
+    match /{path=**}/diagnoses/{id} { allow read: if isAdmin(); }
+    match /{path=**}/wateringLogs/{id} { allow read: if isAdmin(); }
+    match /{path=**}/chatSessions/{id} { allow read: if isAdmin(); }
+    match /{path=**}/nodes/{id} { allow read: if isAdmin(); }
+    match /devices/{id} { allow read: if isAdmin(); }
+
+    // ---------------------------------------------------------
+    // 2. GARDENS (vườn gia đình – giữ nguyên, chưa mở rộng)
+    // ---------------------------------------------------------
+    match /gardens/{gardenId} {
+      function isGardenMember() {
+        let garden = get(/databases/$(database)/documents/gardens/$(gardenId)).data;
+        return isAuthenticated() && (garden.ownerId == request.auth.uid || request.auth.uid in garden.members);
+      }
+      allow read: if isAuthenticated() && (resource.data.ownerId == request.auth.uid || request.auth.uid in resource.data.members);
+      allow create: if isAuthenticated() && request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.members == [request.auth.uid];
+      allow update: if isAuthenticated() && request.resource.data.ownerId == resource.data.ownerId &&
+        (resource.data.ownerId == request.auth.uid ||
+         (request.auth.uid in resource.data.members &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']) &&
+          request.resource.data.members == resource.data.members.removeAll([request.auth.uid])));
+      allow delete: if false;
+      match /{collection}/{document=**} {
+        allow read: if isGardenMember();
+        allow write: if isGardenMember() && collection != 'plants';
+      }
+      match /plants/{plantId} {
+        allow read: if isGardenMember();
+        allow create: if isAuthenticated() &&
+          (get(/databases/$(database)/documents/gardens/$(gardenId)).data.ownerId == request.auth.uid ||
+           request.auth.uid in get(/databases/$(database)/documents/gardens/$(gardenId)).data.members);
+        allow update: if isAuthenticated() &&
+          (get(/databases/$(database)/documents/gardens/$(gardenId)).data.ownerId == request.auth.uid ||
+           request.auth.uid in get(/databases/$(database)/documents/gardens/$(gardenId)).data.members) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname', 'imagePath']);
+        allow delete: if false;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 3. DANH MỤC DÙNG CHUNG: ai đăng nhập cũng đọc, chỉ admin ghi
+    // ---------------------------------------------------------
+    match /species/{speciesId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      match /images/{imageId} {
+        allow read: if isAuthenticated();
+        allow write: if isAdmin();
+      }
+    }
+    match /diseases/{diseaseId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    // Kế hoạch điều trị riêng theo loài × bệnh
+    match /speciesDiseases/{pairId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    // Danh mục cũ (giữ để tương thích, sẽ thay bằng `species`)
+    match /plants/{plantId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // 4. MẶC ĐỊNH: chặn mọi truy cập khác
+    // ---------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -20,7 +20,7 @@ export function SpeciesDetailDialog({ record, plantCount, onClose }: { record: S
       <DialogTitle>{s.commonName}</DialogTitle>
       <DialogContent dividers>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} mb={3}>
-          <Avatar variant="rounded" src={s.imageUrl} alt={s.commonName} sx={{ width: 120, height: 120 }} />
+          <Avatar variant="rounded" src={s.imageUrl ?? undefined} alt={s.commonName} sx={{ width: 120, height: 120 }} />
           <Stack spacing={1.5}>
             <Item label="Tên khoa học" value={s.scientificName} />
             <Item label="Mã nhãn trong mô hình AI" value={s.aiLabel} />

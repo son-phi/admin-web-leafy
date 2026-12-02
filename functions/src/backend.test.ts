@@ -154,7 +154,7 @@ describe('callable backend boundary (mocked Admin SDK)', () => {
     await expect(callDisease({ auth, data: { data: disease } })).rejects.toMatchObject({ details: { code: 'SPECIES_NOT_FOUND' } });
     state.docs.set('species/trau-ba', stored);
     await callDisease({ auth, data: { data: disease } });
-    expect(state.docs.get('diseases/auto-id')).toMatchObject({ searchName: 'vang la', scientificName: null, updatedBy: 'admin-uid' });
+    expect(state.docs.get('diseases/yellow_leaf')).toMatchObject({ searchName: 'vang la', scientificName: null, updatedBy: 'admin-uid' });
     await expect(callDisease({ auth, data: { data: { ...disease, imagePath: 'species/x.png' } } })).rejects.toMatchObject({ details: { code: 'INVALID_IMAGE' } });
   });
 
@@ -165,6 +165,15 @@ describe('callable backend boundary (mocked Admin SDK)', () => {
       .rejects.toMatchObject({ code: 'already-exists', details: { code: 'DISEASE_EXISTS' } });
     await expect(callDisease({ auth, data: { data: { ...disease, nameVi: 'Bệnh khác' } } }))
       .rejects.toMatchObject({ code: 'already-exists', details: { code: 'DISEASE_EXISTS' } });
+    expect(state.ops).toHaveLength(0);
+  });
+
+  it('rejects changing the disease label and does not overwrite a deterministic ID', async () => {
+    state.docs.set('species/trau-ba', stored);
+    state.docs.set('diseases/yellow_leaf', { ...disease, searchName: 'vang la' });
+    await expect(callDisease({ auth, data: { id: 'yellow_leaf', data: { ...disease, aiLabel: 'new_label' }, fingerprint: 'x' } }))
+      .rejects.toMatchObject({ details: { code: 'DISEASE_LABEL_IMMUTABLE' } });
+    await expect(callDisease({ auth, data: { data: disease } })).rejects.toMatchObject({ details: { code: 'DISEASE_EXISTS' } });
     expect(state.ops).toHaveLength(0);
   });
 

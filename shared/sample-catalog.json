@@ -103,7 +103,7 @@
   ],
   "diseases": [
     {
-      "id": "vang-la",
+      "id": "yellow_leaf_overwatering",
       "nameVi": "Vàng lá do úng",
       "scientificName": null,
       "aiLabel": "yellow_leaf_overwatering",
@@ -120,7 +120,7 @@
       "prevention": "Kiểm tra độ ẩm đất trước khi tưới."
     },
     {
-      "id": "thoi-re",
+      "id": "root_rot",
       "nameVi": "Thối rễ",
       "scientificName": "Pythium spp.",
       "aiLabel": "root_rot",
@@ -136,7 +136,7 @@
       "prevention": "Dùng đất thoát nước, chậu có lỗ."
     },
     {
-      "id": "dom-la",
+      "id": "leaf_spot",
       "nameVi": "Đốm lá",
       "scientificName": "Cercospora spp.",
       "aiLabel": "leaf_spot",
@@ -152,7 +152,7 @@
       "prevention": "Giữ thông thoáng, tưới vào gốc."
     },
     {
-      "id": "phan-trang",
+      "id": "powdery_mildew",
       "nameVi": "Phấn trắng",
       "scientificName": "Erysiphales",
       "aiLabel": "powdery_mildew",
@@ -167,7 +167,7 @@
       "prevention": null
     },
     {
-      "id": "rep-sap",
+      "id": "mealybug",
       "nameVi": "Rệp sáp",
       "scientificName": "Pseudococcidae",
       "aiLabel": "mealybug",

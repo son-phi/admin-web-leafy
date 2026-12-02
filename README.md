@@ -1,5 +1,13 @@
 # Leafy Admin
 
+## Cập nhật 02/12/2026
+
+Thêm/sửa loài và bệnh ở dev/emulator dùng Web SDK trực tiếp + transaction + Security Rules, không cần Functions cho thao tác lưu. Xóa danh mục, quản lý tài khoản vẫn cần Functions. ID bệnh bằng `aiLabel`; nhãn bị khóa trên form sửa và được kiểm tra lại ở Rules/backend/mock. Bản ghi cũ sai quy ước bị từ chối sửa để tránh âm thầm đứt tham chiếu; chưa chạy migration production.
+
+Rules dev kiểm tra admin, whitelist field, kiểu dữ liệu, ngưỡng, ID nhãn và metadata server. Có thể giữ nguyên field Android mở rộng khi sửa nhưng không được sửa/xóa chúng từ luồng admin này. Phải hợp nhất với Rules Android trước khi áp dụng lên một môi trường dùng chung; không deploy nguyên file dev đè production.
+
+Giới hạn của cách ghi trực tiếp: query kiểm tra trùng tên/mã loài không phải ràng buộc uniqueness nguyên tử; client kiểm tra loài tồn tại nhưng Rules chỉ kiểm tra cấu trúc danh sách. Nếu cần bảo đảm các ràng buộc này trước mọi client, cần thiết kế thêm khóa duy nhất hoặc backend. Direct writer hiện chặn project production. Không sửa cấu trúc/path IoT hoặc vườn chung trong đợt này.
+
 React + TypeScript + Vite, React Router, Material UI; Firebase Web SDK modular và Cloud Functions TypeScript. Mặc định **MOCK**, không khởi tạo Firebase. Mọi mã thay đổi nằm trong `D:\admin-web`.
 
 ## Chạy local

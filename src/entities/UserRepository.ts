@@ -62,7 +62,7 @@ export function createFirebaseUserRepository(db: Firestore): UserRepository {
       // Lượt chẩn đoán nằm dưới từng cây: đếm theo từng cây (số cây của một người dùng nhỏ).
       const plantIds = (await getDocs(plantsRef)).docs.map((d) => d.id);
       const [devices, chatSessions, perPlant] = await Promise.all([
-        count(query(collection(db, 'devices'), where('userId', '==', uid))),
+        count(query(collection(db, 'devices'), where('ownerId', '==', uid))),
         count(collection(db, 'users', uid, 'chatSessions')),
         Promise.all(plantIds.map((pid) => count(collection(db, 'users', uid, 'plants', pid, 'diagnoses')))),
       ]);

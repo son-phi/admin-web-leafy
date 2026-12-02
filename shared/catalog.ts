@@ -7,7 +7,7 @@ export const LIGHT_NEEDS = ['LOW', 'MEDIUM', 'HIGH', 'DIRECT'] as const;
 export type LightNeed = (typeof LIGHT_NEEDS)[number];
 
 const required = z.string().trim().min(1).max(5000);
-const imageUrl = z.url({ protocol: /^https?$/ });
+const imageUrl = z.union([z.url({ protocol: /^https?$/ }), z.literal('').transform(() => null), z.null()]);
 const docId = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 
 export const ThresholdSchema = z
@@ -43,10 +43,10 @@ export const DiseaseSchema = z
   .object({ // diseases/{diseaseId}
     nameVi: required.max(200),
     scientificName: z.string().trim().max(200).nullable(),
-    aiLabel: required.max(200),
+    aiLabel: docId.refine((v) => v !== 'healthy', 'healthy không phải bệnh'),
     imageUrl,
     imagePath: z.string().max(500),
-    affectedSpeciesIds: z.array(docId).min(1).max(100), // loài cây thường mắc
+    affectedSpeciesIds: z.array(docId).min(1).max(100).refine((ids) => new Set(ids).size === ids.length, 'Loài cây bị trùng'), // quan hệ nhiều–nhiều
     causes: required,
     symptoms: required,
     treatmentMild: required,
@@ -105,4 +105,14 @@ export function pickFields<T>(fields: readonly (keyof T)[], data: Record<string,
 /** Dấu vân tay chỉ trên các trường nghiệp vụ, dùng để chống ghi đè bản sửa cũ. */
 export function fingerprint(fields: readonly string[], data: Record<string, unknown>): string {
   return stableStringify(Object.fromEntries(fields.filter((f) => data[f] !== undefined).map((f) => [f, data[f]])));
+}
+
+/** Existing Android image pairs can be preserved, but not forged as new paths. */
+export function canSaveImage(folder: ImageFolder, next: Record<string, unknown>, old?: Record<string, unknown>): boolean {
+  const unchanged = !!old && next.imagePath === old.imagePath && next.imageUrl === old.imageUrl;
+  if (old && (old.coverImage != null || old.imageSchemaVersion != null) && !unchanged) return false;
+  return unchanged || next.imagePath === '' || (typeof next.imagePath === 'string' && isImagePath(folder, next.imagePath));
+}
+export function isAdminOwnedImage(folder: ImageFolder, path: string): boolean {
+  return isImagePath(folder, path) && path.startsWith(`${folder}/admin_`);
 }

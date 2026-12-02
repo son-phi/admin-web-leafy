@@ -1,7 +1,7 @@
-// Mọi thao tác ghi đi qua Cloud Functions callable (D3). Bản mock mô phỏng cùng quy tắc trên localStorage.
+// Interface thao tác quản trị. Thêm/sửa danh mục được thay bằng direct Firestore ở backendFirebase.
 import { httpsCallable, type Functions } from 'firebase/functions';
 import {
-  DISEASE_FIELDS, DeleteInput, SPECIES_FIELDS, SaveDiseaseInput, SaveSpeciesInput, fingerprint, isImagePath,
+  DISEASE_FIELDS, DeleteInput, SPECIES_FIELDS, SaveDiseaseInput, SaveSpeciesInput, fingerprint, canSaveImage,
   type ImageFolder, type SaveDiseaseRequest, type SaveSpeciesRequest,
 } from '../../shared/catalog';
 import { normalizeSearch } from '../../shared/normalize';
@@ -52,24 +52,25 @@ export function createMockCallables(store: MockStore, requireAdmin: () => string
     input: { id?: string; data: T; fingerprint?: string },
   ): SaveResult {
     const actor = requireAdmin();
-    const imagePath = String(input.data.imagePath ?? '');
-    if (imagePath && !isImagePath(folder, imagePath)) throw new AppError('INVALID_IMAGE');
     const existing = input.id ? rows.find((r) => r.id === input.id) : undefined;
     if (input.id) {
       if (!existing) throw new AppError('NOT_FOUND');
+      if (folder === 'diseases' && (input.id !== input.data.aiLabel || existing.data.aiLabel !== input.data.aiLabel)) throw new AppError('DISEASE_LABEL_IMMUTABLE');
       if (input.fingerprint !== fingerprint(fields, existing.data)) throw new AppError('CONFLICT');
     }
+    if (!canSaveImage(folder, input.data, existing?.data)) throw new AppError('INVALID_IMAGE');
     for (const rule of unique) {
       if (rows.some((r) => r.id !== input.id && rule.value(r.data) === rule.value(input.data))) throw new AppError(rule.key);
     }
     const now = Date.now();
     const searchName = normalizeSearch(name(input.data));
     if (existing) {
-      Object.assign(existing, { data: input.data, searchName, updatedAt: now, updatedBy: actor });
+      Object.assign(existing, { data: { ...existing.data, ...input.data }, searchName, updatedAt: now, updatedBy: actor });
       store.save();
       return { id: existing.id };
     }
-    const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+    const id = folder === 'diseases' ? String(input.data.aiLabel) : crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+    if (rows.some((r) => r.id === id)) throw new AppError('DISEASE_EXISTS');
     rows.push({ id, data: input.data, searchName, createdAt: now, updatedAt: now, updatedBy: actor });
     store.save();
     return { id };
