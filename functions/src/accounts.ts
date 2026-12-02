@@ -7,7 +7,10 @@ import { onCall } from 'firebase-functions/v2/https';
 import { SetAccountStatusInput, UserAuthInfoInput, statusAfter, type UserAuthInfo } from '../../shared/accounts.js';
 import { stableStringify } from '../../shared/catalog.js';
 import { normalizeSearch, searchPrefixes } from '../../shared/normalize.js';
-import { OPTIONS, fail, guard, parseOrFail, projectAllowed } from './common.js';
+import { OPTIONS as BASE_OPTIONS, fail, guard, parseOrFail, projectAllowed } from './common.js';
+
+/** Web gọi được (Cloud Run Invoker = allUsers); quyền admin vẫn kiểm tra trong `guard`. */
+const OPTIONS = { ...BASE_OPTIONS, invoker: 'public' } as const;
 
 /**
  * Khóa / mở khóa tài khoản:
@@ -17,7 +20,7 @@ import { OPTIONS, fail, guard, parseOrFail, projectAllowed } from './common.js';
  * Nếu ghi Firestore thất bại thì hoàn tác trạng thái Auth và báo UPDATE_FAILED (12a).
  */
 export const setAccountStatus = onCall(OPTIONS, async (request) => {
-  const adminId = guard(request);
+  const adminId = guard(request, { allowProduction: true });
   const input = parseOrFail(SetAccountStatusInput.safeParse(request.data));
   if (input.uid === adminId) fail('failed-precondition', 'CANNOT_LOCK_SELF');
 
@@ -71,7 +74,7 @@ export const setAccountStatus = onCall(OPTIONS, async (request) => {
 
 /** Thông tin đăng nhập từ Authentication, dùng khi `users.lastLoginAt` trống (bước 6). */
 export const getUserAuthInfo = onCall(OPTIONS, async (request): Promise<UserAuthInfo> => {
-  guard(request);
+  guard(request, { allowProduction: true });
   const { uid } = parseOrFail(UserAuthInfoInput.safeParse(request.data));
   try {
     const user = await getAuth().getUser(uid);

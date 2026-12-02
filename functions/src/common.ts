@@ -17,15 +17,19 @@ export function projectAllowed(): boolean {
   return Boolean(project) && project !== PRODUCTION_PROJECT && (project!.startsWith('demo-') || project === process.env.ADMIN_DEV_PROJECT_ID);
 }
 
-/** Kiểm tra đăng nhập, quyền admin (claim) và project được phép. Trả về UID admin. */
-export function guard(request: CallableRequest): string {
+/**
+ * Kiểm tra đăng nhập, quyền admin (claim) và project được phép. Trả về UID admin.
+ * `allowProduction`: chỉ bật cho các function khóa tài khoản (cần Admin SDK, đã được duyệt chạy trên production).
+ */
+export function guard(request: CallableRequest, options: { allowProduction?: boolean } = {}): string {
   let actor: string;
   try {
     actor = requireAdmin(request.auth);
   } catch (e) {
     fail(e instanceof Error && e.message === 'unauthenticated' ? 'unauthenticated' : 'permission-denied', 'PERMISSION_DENIED');
   }
-  if (!projectAllowed()) fail('failed-precondition', 'BACKEND_NOT_ALLOWED');
+  const production = options.allowProduction === true && process.env.GCLOUD_PROJECT === PRODUCTION_PROJECT;
+  if (!production && !projectAllowed()) fail('failed-precondition', 'BACKEND_NOT_ALLOWED');
   return actor;
 }
 

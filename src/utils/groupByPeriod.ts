@@ -21,8 +21,3 @@ export function buckets(range: DateRange): Bucket[] {
   }
   return result;
 }
-
-/** Gom các mốc thời gian (ms) vào bucket; bucket không có dữ liệu = 0. Dùng cho mock. */
-export function countInBuckets(times: number[], list: Bucket[]): number[] {
-  return list.map((b) => times.filter((t) => t >= b.start.getTime() && t < b.end.getTime()).length);
-}

@@ -1,12 +1,10 @@
 // Entity: bệnh cây – collection `diseases`.
 import { collection, collectionGroup, doc, getCountFromServer, getDoc, query, where, type Firestore } from 'firebase/firestore';
-import { DISEASE_FIELDS, fingerprint, pickFields, type Disease } from '../../shared/catalog';
+import { DISEASE_FIELDS, catalogImageUrls, fingerprint, isGalleryManaged, pickFields, type Disease } from '../../shared/catalog';
 import { fetchPage } from './firestore';
-import { mockPage } from './mock/paging';
-import type { MockStore } from './mock/store';
 import type { Page, PageRequest } from './types';
 
-export type DiseaseRecord = { id: string; data: Disease; fingerprint: string };
+export type DiseaseRecord = { id: string; data: Disease; fingerprint: string; galleryManaged?: boolean; thumbnailUrl: string | null; displayUrl: string | null };
 
 export interface DiseaseRepository {
   /** Tìm tiền tố theo tên bệnh; `request.filter` = id loài cây bị ảnh hưởng (array-contains). */
@@ -18,7 +16,8 @@ export interface DiseaseRepository {
 }
 
 const toRecord = (id: string, raw: Record<string, unknown>): DiseaseRecord => ({
-  id, data: pickFields<Disease>(DISEASE_FIELDS, raw), fingerprint: fingerprint(DISEASE_FIELDS, raw),
+  id, galleryManaged: isGalleryManaged(raw), ...catalogImageUrls(raw),
+  data: pickFields<Disease>(DISEASE_FIELDS, raw), fingerprint: fingerprint(DISEASE_FIELDS, raw),
 });
 
 export function createFirebaseDiseaseRepository(db: Firestore): DiseaseRepository {
@@ -38,23 +37,5 @@ export function createFirebaseDiseaseRepository(db: Firestore): DiseaseRepositor
     async countDiagnosesByDisease(id) {
       return (await getCountFromServer(query(collectionGroup(db, 'diagnoses'), where('diseaseId', '==', id)))).data().count;
     },
-  };
-}
-
-export function createMockDiseaseRepository(store: MockStore, assertAdmin: () => void): DiseaseRepository {
-  const toMock = (r: MockStore['data']['diseases'][number]) => toRecord(r.id, structuredClone(r.data));
-  return {
-    async getAllDiseases(request) {
-      assertAdmin();
-      const rows = request.filter ? store.data.diseases.filter((d) => d.data.affectedSpeciesIds.includes(request.filter!)) : store.data.diseases;
-      return mockPage(rows, request, toMock);
-    },
-    async getDiseaseById(id) {
-      assertAdmin();
-      const r = store.data.diseases.find((d) => d.id === id);
-      return r ? toMock(r) : null;
-    },
-    async countDiseases() { assertAdmin(); return store.data.diseases.length; },
-    async countDiagnosesByDisease(id) { assertAdmin(); return store.data.diagnoses.filter((d) => d.diseaseId === id).length; },
   };
 }

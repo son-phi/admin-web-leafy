@@ -92,11 +92,13 @@ export function DiseaseFormDialog({ record, speciesOptions, onClose, onSaved }: 
             {field('aiLabel', 'Mã nhãn trong mô hình AI')}
           </div>
           <Box mt={3}>
+            {record?.galleryManaged && <Alert severity="info">Bệnh này có bộ ảnh do ứng dụng quản lý; ảnh được giữ nguyên khi sửa.</Alert>}
             <ImageUpload
               label="Ảnh minh họa"
-              currentUrl={draft.imageUrl}
+              currentUrl={record?.galleryManaged ? record.displayUrl ?? '' : draft.imageUrl}
               file={file}
-              disabled={busy}
+              disabled={busy || record?.galleryManaged}
+              onRemove={() => { setFile(null); setDraft((d) => ({ ...d, imageUrl: '', imagePath: '' })); }}
               error={fieldErrors.imageUrl}
               onChange={(f) => { setFile(f); setFieldErrors((errors) => { const next = { ...errors }; delete next.imageUrl; return next; }); }}
             />

@@ -4,8 +4,7 @@ import {
   collection, collectionGroup, doc, getCountFromServer, getDoc, getDocs, limit, orderBy, query, where, type Firestore, type Query,
 } from 'firebase/firestore';
 import { ONLINE_THRESHOLD_MS } from '../../../shared/catalog';
-import { countInBuckets, type Bucket } from '../../utils/groupByPeriod';
-import type { MockStore } from '../mock/store';
+import { type Bucket } from '../../utils/groupByPeriod';
 
 export const DISCONNECTED_MS = 24 * 3600_000;
 
@@ -55,30 +54,6 @@ export function createFirebaseDeviceStat(db: Firestore): DeviceStat {
           userId: String(device.get('ownerId') ?? ''), lastSeen: new Date(Number(shadow.get('status.lastSeenAtMs'))) };
       }));
       return rows.filter((row): row is DisconnectedDevice => row !== null);
-    },
-  };
-}
-
-export function createMockDeviceStat(store: MockStore, assertAdmin: () => void): DeviceStat {
-  return {
-    async countDevicesAndOnline(now) {
-      assertAdmin();
-      const devices = store.data.devices;
-      return { total: devices.length, online: devices.filter((d) => now.getTime() - d.lastSeen <= ONLINE_THRESHOLD_MS).length };
-    },
-    async countDeviceByPeriod(list) { assertAdmin(); return countInBuckets(store.data.devices.map((d) => d.registeredAt), list); },
-    async countWateringByTrigger(list) {
-      assertAdmin();
-      const times = (t: 'AUTO' | 'MANUAL') => store.data.wateringLogs.filter((w) => w.trigger === t).map((w) => w.startedAt);
-      return { auto: countInBuckets(times('AUTO'), list), manual: countInBuckets(times('MANUAL'), list) };
-    },
-    async getDisconnectedDevices(now, max) {
-      assertAdmin();
-      return store.data.devices
-        .filter((d) => now.getTime() - d.lastSeen > DISCONNECTED_MS)
-        .sort((a, b) => a.lastSeen - b.lastSeen)
-        .slice(0, max)
-        .map((d) => ({ id: d.id, name: d.name, userId: d.userId, lastSeen: new Date(d.lastSeen) }));
     },
   };
 }

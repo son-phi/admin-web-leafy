@@ -69,7 +69,7 @@ const callDeleteDisease = deleteDisease as unknown as Callable;
 
 const species = {
   commonName: 'Trầu Bà', scientificName: 'Epipremnum aureum', aiLabel: 'epipremnum_aureum',
-  imageUrl: 'https://example.test/a.png', imagePath: 'species/a.png', description: 'Mô tả',
+  imageUrl: 'https://example.test/a.png', imagePath: 'species/admin_a.png', description: 'Mô tả',
   lightNeed: 'MEDIUM', wateringCycleDays: 5, fertilizingCycleDays: 30,
   threshold: { soilMoistureMin: 30, soilMoistureMax: 60, temperatureMin: 18, temperatureMax: 30, airHumidityMin: 40, airHumidityMax: 80, lightMin: 100, lightMax: 1000 },
 };
@@ -123,14 +123,29 @@ describe('callable backend boundary (mocked Admin SDK)', () => {
   it('rejects missing and stale updates; deletes the old image only after a successful image change', async () => {
     await expect(callSpecies({ auth, data: { id: 'trau-ba', data: species, fingerprint: 'x' } })).rejects.toMatchObject({ code: 'not-found' });
     state.docs.set('species/trau-ba', stored);
-    await expect(callSpecies({ auth, data: { id: 'trau-ba', data: { ...species, imagePath: 'species/new.png' }, fingerprint: 'stale' } }))
+    await expect(callSpecies({ auth, data: { id: 'trau-ba', data: { ...species, imagePath: 'species/admin_new.png' }, fingerprint: 'stale' } }))
       .rejects.toMatchObject({ code: 'aborted', details: { code: 'CONFLICT' } });
     expect(state.deletedFiles).toEqual([]);
     const fp = fingerprint(SPECIES_FIELDS, stored);
     await callSpecies({ auth, data: { id: 'trau-ba', data: { ...species, description: 'Giữ ảnh' }, fingerprint: fp } });
     expect(state.deletedFiles).toEqual([]);
-    await callSpecies({ auth, data: { id: 'trau-ba', data: { ...species, description: 'Giữ ảnh', imagePath: 'species/new.png' }, fingerprint: fingerprint(SPECIES_FIELDS, state.docs.get('species/trau-ba')!) } });
-    expect(state.deletedFiles).toEqual(['species/a.png']);
+    await callSpecies({ auth, data: { id: 'trau-ba', data: { ...species, description: 'Giữ ảnh', imagePath: 'species/admin_new.png' }, fingerprint: fingerprint(SPECIES_FIELDS, state.docs.get('species/trau-ba')!) } });
+    expect(state.deletedFiles).toEqual(['species/admin_a.png']);
+  });
+
+  it('never deletes images not uploaded by admin (Android single images and galleries)', async () => {
+    const android = { ...stored, imagePath: 'species/android_a.png' };
+    state.docs.set('species/trau-ba', android);
+    await callSpecies({ auth, data: { id: 'trau-ba', data: { ...species, imagePath: 'species/admin_new.png' }, fingerprint: fingerprint(SPECIES_FIELDS, android) } });
+    expect(state.docs.get('species/trau-ba')).toMatchObject({ imagePath: 'species/admin_new.png' });
+    expect(state.deletedFiles).toEqual([]);
+    const gallery = { ...stored, imagePath: 'species/g1/images/cover/display.webp', coverImage: { displayUrl: 'https://example.test/d.webp' }, imageSchemaVersion: 1 };
+    state.docs.set('species/g1', gallery);
+    await expect(callSpecies({ auth, data: { id: 'g1', data: { ...species, commonName: 'Khác', aiLabel: 'g1_label', imagePath: '' }, fingerprint: fingerprint(SPECIES_FIELDS, gallery) } }))
+      .rejects.toMatchObject({ details: { code: 'INVALID_IMAGE' } });
+    state.docs.delete('species/trau-ba');
+    await callDelete({ auth, data: { id: 'g1' } });
+    expect(state.deletedFiles).toEqual([]);
   });
 
   it('refuses to delete a species still used by a user plant (18a), deletes an unused one with its image', async () => {
@@ -142,11 +157,11 @@ describe('callable backend boundary (mocked Admin SDK)', () => {
     state.docs.delete('users/u1/plants/p1');
     await callDelete({ auth, data: { id: 'trau-ba' } });
     expect(state.docs.has('species/trau-ba')).toBe(false);
-    expect(state.deletedFiles).toEqual(['species/a.png']);
+    expect(state.deletedFiles).toEqual(['species/admin_a.png']);
   });
 
   const disease = {
-    nameVi: 'Vàng lá', scientificName: null, aiLabel: 'yellow_leaf', imageUrl: 'https://example.test/b.png', imagePath: 'diseases/b.png',
+    nameVi: 'Vàng lá', scientificName: null, aiLabel: 'yellow_leaf', imageUrl: 'https://example.test/b.png', imagePath: 'diseases/admin_b.png',
     affectedSpeciesIds: ['trau-ba'], causes: 'a', symptoms: 'b', treatmentMild: 'c', treatmentModerate: 'd', treatmentSevere: 'e', prevention: null,
   };
 
@@ -155,7 +170,7 @@ describe('callable backend boundary (mocked Admin SDK)', () => {
     state.docs.set('species/trau-ba', stored);
     await callDisease({ auth, data: { data: disease } });
     expect(state.docs.get('diseases/yellow_leaf')).toMatchObject({ searchName: 'vang la', scientificName: null, updatedBy: 'admin-uid' });
-    await expect(callDisease({ auth, data: { data: { ...disease, imagePath: 'species/x.png' } } })).rejects.toMatchObject({ details: { code: 'INVALID_IMAGE' } });
+    await expect(callDisease({ auth, data: { data: { ...disease, nameVi: 'Bệnh khác', aiLabel: 'other_label', imagePath: 'species/x.png' } } })).rejects.toMatchObject({ details: { code: 'INVALID_IMAGE' } });
   });
 
   it('rejects a disease whose name or AI label already exists (7b)', async () => {
@@ -185,6 +200,6 @@ describe('callable backend boundary (mocked Admin SDK)', () => {
     await callDeleteDisease({ auth, data: { id: 'vang-la' } });
     expect(state.docs.has('diseases/vang-la')).toBe(false);
     expect(state.docs.get('users/u1/plants/p1/diagnoses/d1')).toEqual({ diseaseId: 'vang-la' });
-    expect(state.deletedFiles).toEqual(['diseases/b.png']);
+    expect(state.deletedFiles).toEqual(['diseases/admin_b.png']);
   });
 });

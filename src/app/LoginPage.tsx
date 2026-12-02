@@ -47,13 +47,10 @@ export function LoginPage() {
           <Stack spacing={3}>
             <TextField label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
             <TextField
-              label="Mật khẩu" type="password" required={environment.kind !== 'mock'} value={password}
+              label="Mật khẩu" type="password" required value={password}
               onChange={(e) => setPassword(e.target.value)} autoComplete="current-password"
             />
             <Button type="submit" variant="contained" size="large" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</Button>
-            {environment.kind === 'mock' && (
-              <Alert severity="info">Dùng email bất kỳ, không cần mật khẩu. Dùng viewer@example.test để thử tài khoản không đủ quyền.</Alert>
-            )}
           </Stack>
         </form>
       </Paper>

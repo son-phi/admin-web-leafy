@@ -42,15 +42,3 @@ export function createFirebaseStorage(storage: FirebaseStorage): StorageService 
     },
   };
 }
-
-/** Mock: không lưu file thật; dùng ảnh minh họa chung để giao diện vẫn hiển thị. */
-export function createMockStorage(): StorageService {
-  return {
-    async uploadImage(folder, file) {
-      const ext = validateImageFile(file);
-      const origin = typeof location === 'undefined' ? 'http://localhost' : location.origin;
-      return { imageUrl: `${origin}/mock-leaf.svg`, imagePath: `${folder}/admin_${newName()}.${ext}` };
-    },
-    async discardImage() { /* không có gì để dọn */ },
-  };
-}
