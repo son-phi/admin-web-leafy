@@ -18,6 +18,7 @@ initializeApp();
 export { fail };
 export { getUserAuthInfo, onUserProfileWritten, setAccountStatus } from './accounts.js';
 export { speciesImages } from './speciesImages.js';
+export { onSpeciesDeletedAi, runSpeciesAiSync, syncSpeciesAiScheduled } from './aiSync.js';
 
 /** Xóa ảnh danh mục trên Storage (deleteImage). Chỉ xóa trong đúng thư mục; lỗi không làm hỏng thao tác chính. */
 async function deleteImage(folder: ImageFolder, path: string) {

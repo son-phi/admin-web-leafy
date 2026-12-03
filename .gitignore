@@ -7,3 +7,4 @@ functions/lib/
 .firebase/
 coverage/
 functions/.env.*
+functions/.secret.local
