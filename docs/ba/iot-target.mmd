@@ -1,0 +1,36 @@
+erDiagram
+    USERS ||--o{ DEVICES : owns
+    DEVICES ||--o{ NODES : contains
+    NODES ||--o{ ASSIGNMENTS : has_history
+    ASSIGNMENTS ||--|{ ASSIGNMENT_PLANTS : snapshots
+    PLANTS ||--o{ ASSIGNMENT_PLANTS : participates
+    NODES ||--o{ SENSOR_DATA : samples
+    NODES ||--o{ WATERING_LOGS : waters
+    ASSIGNMENTS o|--o{ WATERING_LOGS : historical_context
+    ASSIGNMENTS o|--o{ SENSOR_DATA : historical_context
+    NODES ||--o{ COMMANDS : receives
+    DEVICES ||--o{ DEVICE_ALERTS : raises
+    USERS ||--o{ NOTIFICATIONS : reads
+    NODES {
+        string nodeId
+        map plantRef_PRIMARY
+        array companionPlantRefs
+        int linkVersion
+        map desiredConfig
+        int appliedConfigVersion
+        string hardwareMode
+    }
+    ASSIGNMENTS {
+        string assignmentId
+        array plantRefs
+        map primaryPlantRef
+        int startedAtMs_nullable
+        int endedAtMs_nullable
+        string changedBy
+    }
+    ASSIGNMENT_PLANTS {
+        string canonicalPlantPath
+        string role_PRIMARY_or_COMPANION
+    }
+%% ASSIGNMENT_PLANTS is a logical view of plantRefs, not a new Firestore collection.
+%% Enforce at most one ACTIVE node per plant with iotPlantLinks transaction locks.

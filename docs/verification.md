@@ -292,3 +292,12 @@ Rollup báo annotation trong dependency Zod và kích thước chunk trên 500 k
 3. Mở Lịch sử quản trị và kiểm tra thay đổi. Thử thêm ID đã tồn tại, ID âm hoặc URL không HTTPS để kiểm tra validation.
 4. Đăng xuất, dùng `viewer@example.test`: phải thấy không đủ quyền.
 5. Cài/chọn JDK 21+ rồi dùng lệnh Emulator trong README. Sau đó mới thực hiện integration tests Rules/callable và kiểm tra Android với Rules gốc đã hợp nhất.
+
+## Kiểm tra luồng tưới theo node — 2026-12-03
+
+- HomeFragment mở IotActivity từ cardToolWater; nhãn công cụ là “Tưới cây”.
+- IotActivity tải node trong phạm vi vườn, hiển thị cây chuẩn, cây cùng theo dõi và observedStatus; vẫn giữ lối vào từ chi tiết cây.
+- Bằng chứng: D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/home/HomeFragment.kt:69; D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/iot/IotActivity.kt:312; D:/androidstudio/app/src/main/res/layout/layout_home_tools.xml:207.
+- Đã xác minh: npm run typecheck thành công; 10 tests IoT admin/assignment migration/plant groups thành công.
+- Chưa xác minh trên điện thoại hoặc bơm thật; backend dev chưa deploy. Không thay đổi production.
+`n- Android dev compile thành công với JDK 17: :app:compileDevDebugKotlin --no-configuration-cache -Pkotlin.incremental=false. Lần chạy incremental trước báo lỗi R; bản chạy không incremental đã đạt. Chưa cài APK hoặc kiểm thử bơm thật.

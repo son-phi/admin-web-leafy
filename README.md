@@ -83,3 +83,16 @@ Cloud Functions triển khai cần Blaze; Firestore tính phí reads/writes/stor
 
 Kết quả kiểm tra thực tế: xem [docs/verification.md](docs/verification.md). Chưa có Rules production nên chưa thể xác nhận tương thích quyền Android.
 
+
+
+## IoT/AI dev — 03/12/2026
+
+Đợt tích hợp mới dùng admin-leafyapp; không thay production. Chạy `npm run dev:firebase -- --port 5175` để mở web với .env.development.local. Route /iot gọi VITE_IOT_ADMIN_URL; không gọi API IoT khi thiếu cấu hình và không fallback production. Backend riêng ở D:/Backend-Iot; danh sách, chi tiết, đổi tên và dừng node dùng Firebase token admin. Backend cần LEAFY_ADMIN_MUTATIONS_ENABLED=true và đúng project dev để ghi.
+
+DOCX nghiệp vụ: docs/ba/Leafy-IoT-AI-BA-review.docx. Sơ đồ đích: docs/ba/iot-target.mmd. Gói triển khai chuẩn bị: deploy/compose.dev.yaml, các file *.env.example. Không commit file *.env hoặc credential. API và worker dùng cùng project/contract; ThingsBoard phải là thiết bị dev. Chưa có host/TLS; Docker daemon chưa chạy nên chưa kiểm chứng image build.
+
+Firestore dev đã được tạo; kiểm kê không có nodes. Manifest migration dev rỗng nằm trong docs/ba. Công cụ backend tools/migrate_assignments_dev.py chỉ cho project admin-leafyapp; dry-run tạo manifest, --apply/--rollback dùng manifest và kiểm precondition. Không chạy trên production. File manifest thực có thể chứa tham chiếu người dùng nên để ngoài Git.
+
+Android: variant devDebug dùng applicationId leafyapp.dev.sandbox và google-services.json dev riêng. Trang chủ Tưới cây mở danh sách node. Mỗi node giữ một cây chuẩn và danh sách cây theo dõi; cờ LEAFY_PLANT_GROUPS_ENABLED chỉ bật ở backend dev. Thay URL trong app/src/dev/res/values/iot.xml và truyền -PleafyDevAiUrl=https://HOST/ khi có host HTTPS. Domain .invalid hiện chặn việc vô tình gọi production. Production flavor giữ cấu hình dịch vụ cũ; không tự phát hành APK.
+
+Còn thiếu để nghiệm thu end-to-end: RTDB dev, Auth dev, credential server dev, ThingsBoard dev/bridge, server/domain và artifacts AI đã kiểm checksum. Không nâng billing hoặc tạo tài khoản có mật khẩu thay người dùng.
