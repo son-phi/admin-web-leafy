@@ -39,7 +39,11 @@ export function createAccountController(
           const info = await callables.getUserAuthInfo({ uid }).catch(() => null);
           lastLogin = info?.lastSignInTime ? new Date(info.lastSignInTime) : null;
         }
-        return { user, lastLogin, usage, history };
+        // Cột "Quản trị viên": tra email admin theo UID; không tra được thì giữ UID.
+        const adminIds = [...new Set(history.map((h) => h.adminId).filter(Boolean))];
+        const admins = await Promise.all(adminIds.map(async (id) => [id, (await users.getUserDetail(id).catch(() => null))?.email || ''] as const));
+        const emails = new Map(admins);
+        return { user, lastLogin, usage, history: history.map((h) => ({ ...h, adminEmail: emails.get(h.adminId) || '' })) };
       } catch (e) {
         throw toAppError(e, 'LOAD_FAILED');
       }

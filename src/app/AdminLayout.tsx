@@ -1,7 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Alert, Button, Chip, Stack } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import { authService } from '../controllers';
-import { environment } from '../services/environment';
 import { useSession } from './SessionContext';
 
 /** Đúng 4 mục chức năng theo ADMIN_SPEC mục 8 – F0. */
@@ -28,15 +27,11 @@ export function AdminLayout() {
         <header>
           <span>Leafy / Quản trị</span>
           <Stack direction="row" spacing={2} alignItems="center">
-            <Chip color={environment.kind === 'production' ? 'error' : 'success'} label={environment.kind.toUpperCase()} size="small" />
             <span className="account" title={session?.email}>{session?.displayName}</span>
             <Button onClick={() => void authService.logout()}>Đăng xuất</Button>
           </Stack>
         </header>
         <main>
-          {environment.kind === 'production' && (
-            <Alert severity="warning" sx={{ mb: 3 }}>PRODUCTION – dữ liệu thật. Mọi thay đổi trên trang này được ghi thẳng vào Firestore của ứng dụng.</Alert>
-          )}
           <Outlet />
         </main>
       </div>

@@ -77,7 +77,7 @@ export function AccountDetailDialog({ uid, onClose }: { uid: string; onClose: ()
                       <TableCell>{formatDate(h.createdAt, true)}</TableCell>
                       <TableCell>{h.action === 'LOCK' ? 'Khóa' : 'Mở khóa'}</TableCell>
                       <TableCell>{h.reason || '—'}</TableCell>
-                      <TableCell><code>{h.adminId}</code></TableCell>
+                      <TableCell title={h.adminId}>{h.adminEmail || <code>{h.adminId || '—'}</code>}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

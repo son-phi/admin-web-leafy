@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { Alert, Button, Chip, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Button, Paper, Stack, TextField, Typography } from '@mui/material';
 import { authService } from '../controllers';
-import { environment } from '../services/environment';
 import { messageOf } from '../utils/messages';
 import { useSession } from './SessionContext';
 
@@ -37,7 +36,6 @@ export function LoginPage() {
         <div className="brand">❧ Leafy</div>
         <h1>Một nơi quản lý.<br />Nhiều mầm xanh.</h1>
         <p>Quản trị danh mục và thông tin ứng dụng Leafy.</p>
-        <Chip label={environment.kind.toUpperCase()} color={environment.kind === 'production' ? 'error' : 'success'} />
       </div>
       <Paper className="login-card" elevation={0}>
         <Typography variant="h4" fontWeight={700}>Chào mừng trở lại</Typography>
