@@ -1,0 +1,57 @@
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDevDebugBuild UP-TO-DATE
+> Task :app:dataBindingMergeDependencyArtifactsDevDebug UP-TO-DATE
+> Task :app:generateDevDebugResValues UP-TO-DATE
+> Task :app:generateDevDebugResources UP-TO-DATE
+> Task :app:processDevDebugGoogleServices UP-TO-DATE
+> Task :app:mergeDevDebugResources UP-TO-DATE
+> Task :app:packageDevDebugResources UP-TO-DATE
+> Task :app:processDevDebugNavigationResources UP-TO-DATE
+> Task :app:parseDevDebugLocalResources UP-TO-DATE
+> Task :app:dataBindingGenBaseClassesDevDebug UP-TO-DATE
+> Task :app:generateDevDebugBuildConfig UP-TO-DATE
+> Task :app:checkDevDebugAarMetadata UP-TO-DATE
+> Task :app:compileDevDebugNavigationResources UP-TO-DATE
+> Task :app:mapDevDebugSourceSetPaths UP-TO-DATE
+> Task :app:createDevDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDevDebug UP-TO-DATE
+
+> Task :app:processDevDebugMainManifest
+[org.tensorflow:tensorflow-lite:2.14.0] C:\Users\Lenovo\.gradle\caches\8.13\transforms\d352667dd74d7f8c8f4faf7a839a92b8\transformed\tensorflow-lite-2.14.0\AndroidManifest.xml Warning:
+	Namespace 'org.tensorflow.lite' is used in multiple modules and/or libraries: org.tensorflow:tensorflow-lite:2.14.0, org.tensorflow:tensorflow-lite-api:2.14.0. Please ensure that all modules and libraries have a unique namespace. For more information, See https://developer.android.com/studio/build/configure-app-module#set-namespace
+[org.tensorflow:tensorflow-lite-support:0.4.4] C:\Users\Lenovo\.gradle\caches\8.13\transforms\50d4ad97dff0ee051e7d8ce7d6bb5442\transformed\tensorflow-lite-support-0.4.4\AndroidManifest.xml Warning:
+	Namespace 'org.tensorflow.lite.support' is used in multiple modules and/or libraries: org.tensorflow:tensorflow-lite-support:0.4.4, org.tensorflow:tensorflow-lite-support-api:0.4.4. Please ensure that all modules and libraries have a unique namespace. For more information, See https://developer.android.com/studio/build/configure-app-module#set-namespace
+
+> Task :app:processDevDebugManifest
+> Task :app:processDevDebugManifestForPackage
+> Task :app:processDevDebugResources
+
+> Task :app:kaptGenerateStubsDevDebugKotlin
+w: Kapt currently doesn't support language version 2.0+. Falling back to 1.9.
+
+> Task :app:kaptDevDebugKotlin
+Annotation processors discovery from compile classpath is deprecated.
+Set 'kapt.include.compile.classpath=false' to disable discovery.
+Run the build with '--info' for more details.
+
+> Task :app:compileDevDebugKotlin
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/home/HomeFragment.kt:194:38 'fun getFromLocation(p0: Double, p1: Double, p2: Int): (MutableList<Address!>?..List<Address!>?)' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/home/HomeFragment.kt:208:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/home/HomeFragment.kt:213:15 'fun onRequestPermissionsResult(p0: Int, p1: (Array<String!>..Array<out String!>), p2: IntArray): Unit' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/iot/IotActivity.kt:646:74 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/profile/ProfileFragment.kt:23:8 'class GoogleSignInOptions : AbstractSafeParcelable, Api.ApiOptions.Optional, ReflectedParcelable' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/profile/ProfileFragment.kt:65:19 'class GoogleSignInOptions : AbstractSafeParcelable, Api.ApiOptions.Optional, ReflectedParcelable' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/profile/ProfileFragment.kt:65:47 'class GoogleSignInOptions : AbstractSafeParcelable, Api.ApiOptions.Optional, ReflectedParcelable' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/profile/ProfileFragment.kt:75:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Please add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/profile/ProfileFragment.kt:76:15 'fun onActivityResult(p0: Int, p1: Int, p2: Intent?): Unit' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/profile/ProfileFragment.kt:320:81 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/profile/ProfileFragment.kt:350:9 'fun startActivityForResult(p0: Intent, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/search/SearchActivity.kt:140:13 'fun toggleSoftInput(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/search/SearchActivity.kt:140:48 'static field SHOW_FORCED: Int' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/splash/SplashActivity.kt:29:53 'static field FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/splash/SplashActivity.kt:30:53 'static field FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/splash/SplashActivity.kt:98:9 'fun overridePendingTransition(p0: Int, p1: Int): Unit' is deprecated. Deprecated in Java.
+
+BUILD SUCCESSFUL in 54s
+22 actionable tasks: 7 executed, 15 up-to-date

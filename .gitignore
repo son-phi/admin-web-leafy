@@ -7,3 +7,9 @@ functions/lib/
 .firebase/
 coverage/
 functions/.env.*
+
+# Dev deployment secrets and rendered review intermediates
+deploy/*.env
+docs/ba/rendered/
+
+/.iot-com10-private/

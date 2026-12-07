@@ -1,0 +1,42 @@
+# Prepare env files and dev credentials outside Git. Run only on an approved dev host.
+services:
+  iot-api:
+    build: ../../Backend-Iot
+    env_file: iot.dev.env
+    environment:
+      LEAFY_MODE: firebase
+      LEAFY_FIREBASE_PROJECT_ID: admin-leafyapp
+      LEAFY_ADMIN_DEV_PROJECT_ID: admin-leafyapp
+      LEAFY_ADMIN_MUTATIONS_ENABLED: "true"
+      LEAFY_PLANT_GROUPS_ENABLED: "true"
+      LEAFY_FIREBASE_CREDENTIALS_FILE: /run/secrets/firebase_dev
+    secrets: [firebase_dev]
+    ports: ["127.0.0.1:8001:8001"]
+    restart: unless-stopped
+  iot-worker:
+    build: ../../Backend-Iot
+    command: ["python", "-m", "app.worker"]
+    env_file: iot.dev.env
+    environment:
+      LEAFY_MODE: firebase
+      LEAFY_FIREBASE_PROJECT_ID: admin-leafyapp
+      LEAFY_FIREBASE_CREDENTIALS_FILE: /run/secrets/firebase_dev
+    secrets: [firebase_dev]
+    restart: unless-stopped
+  ai:
+    build: ../../backend-leafy
+    env_file: ai.dev.env
+    environment:
+      LEAFY_FIREBASE_PROJECT_ID: admin-leafyapp
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase_dev
+    secrets: [firebase_dev]
+    volumes:
+      - ${LEAFY_MODEL_DIRECTORY:?Set a prepared model directory}:/models
+      - ai-prototypes:/var/lib/leafy/prototypes
+    ports: ["127.0.0.1:8000:8000"]
+    restart: unless-stopped
+secrets:
+  firebase_dev:
+    file: ${LEAFY_DEV_CREDENTIAL_FILE:?Set dev credentials outside Git}
+volumes:
+  ai-prototypes:

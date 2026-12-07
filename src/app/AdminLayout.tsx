@@ -6,6 +6,7 @@ import { useSession } from './SessionContext';
 
 /** Đúng 4 mục chức năng theo ADMIN_SPEC mục 8 – F0. */
 const NAV = [
+  { to: '/iot', label: 'Quản lý thiết bị IoT' },
   { to: '/statistics', label: 'Thống kê' },
   { to: '/accounts', label: 'Quản lý tài khoản' },
   { to: '/species', label: 'Quản lý loài cây' },

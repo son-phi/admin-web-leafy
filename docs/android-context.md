@@ -120,3 +120,18 @@ Chỉ lấy `project_info.project_id` từ `D:\androidstudio\app\google-services
 Chưa có project dev, cấu hình Web app dev, provider Auth bật trên cloud, region Functions, Rules/indexes production, custom claims thực tế, Functions/FCM backend, dữ liệu tài liệu thực và convention ID ngoài migrator. Chưa xác minh image có luôn là URL HTTPS hay resource name. Chưa xác minh dữ liệu cũ có đủ field.
 
 `firebase/firestore.dev.rules` là baseline cô lập để thử admin, không thay thế Rules Android. Các write của Android và đọc subcollection chưa được mở; phải lấy Rules hiện có, hợp nhất và kiểm thử owner/member/join/leave trước tích hợp Android dev hoặc production. Không thể tuyên bố tương thích quyền hiện hành khi chưa có Rules gốc.
+
+## Bổ sung khảo sát IoT ngày 2026-12-03
+
+Thông tin cũ phía trên là khảo sát tại thời điểm ban đầu. Đã có cấu hình dev admin-leafyapp và đăng ký Web/Android app; chưa hoàn tất Auth dev, RTDB và hosting backend.
+
+- Luồng Trang chủ: `D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/home/HomeFragment.kt:69` mở `IotActivity` trực tiếp từ công cụ tưới.
+- `D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/iot/IotActivity.kt` tải danh sách node theo phạm vi; cây chuẩn dùng `plantRef`, cây cùng theo dõi dùng `companionPlantRefs`. Lối vào từ chi tiết cây vẫn giữ.
+- `D:/Backend-Iot/app/plant_groups.py` giữ ngưỡng theo cây chuẩn, quản lý khóa liên kết và snapshot lịch sử. `app/admin_api.py` bổ sung quyền Firebase admin cho API quản trị; đây là mã mới local, chưa chứng minh đang chạy trên cloud.
+- `D:/Backend-Iot/app/worker.py` gắn ngữ cảnh lịch sử theo linkVersion của sự kiện. Một chu kỳ tưới vẫn là một sự kiện vật lý cho nhóm cây.
+- Chưa xác minh: hoạt động end-to-end trên thiết bị, model AI chạy tại host, RTDB dev, cấu hình ThingsBoard dev. Không thay đổi production trong công việc này.
+
+
+## Cập nhật luồng chuẩn bị IoT — 06/12/2026
+
+Đã xác minh Android gửi `pairingCode`, `scope`, `scopeId` vào POST `/devices/register` tại `D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/iot/IotActivity.kt:461`. Backend mở rộng mã ghép nối để nhận thiết bị đã có bản ghi UNCLAIMED, giữ response deviceId/name; không sửa Android. Chi tiết dữ liệu và giới hạn nghiệm thu trong [iot-device-preparation.md](iot-device-preparation.md). Chưa xác minh luồng admin mới với ThingsBoard dev thật hoặc Android thật; kiểm thử backend local không được tính là nghiệm thu cloud.
