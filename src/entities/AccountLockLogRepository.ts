@@ -2,7 +2,7 @@
 import { collection, getDocs, limit, orderBy, query, type Firestore } from 'firebase/firestore';
 import { toDate } from './firestore';
 
-export type LockLog = { id: string; adminId: string; action: 'LOCK' | 'UNLOCK'; reason: string; createdAt: Date | null };
+export type LockLog = { id: string; adminId: string; action: 'LOCK' | 'UNLOCK'; reason: string; createdAt: Date | null; adminEmail?: string };
 
 export interface AccountLockLogRepository {
   /** Mới nhất trước. */
