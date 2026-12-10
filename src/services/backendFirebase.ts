@@ -12,6 +12,7 @@ import type { Backend } from './backend';
 import { createFirebaseCallables, type Callables } from './callables';
 import { createFirestoreCatalogWrites } from './catalogFirestore';
 import { auth, db, functions, storage } from './firebase';
+import { iotAdmin, iotAdminConfigured } from './iotAdmin';
 import { createFirebaseStorage } from './storage';
 
 /**
@@ -40,6 +41,7 @@ export function createFirebaseBackend(): Backend {
     lockLogs: createFirebaseLockLogRepository(db),
     userStat: createFirebaseUserStat(db),
     plantStat: createFirebasePlantStat(db),
-    deviceStat: createFirebaseDeviceStat(db),
+    // Trạng thái online lấy qua backend IoT (Rules production không cho admin đọc iotShadows).
+    deviceStat: createFirebaseDeviceStat(db, async (id) => (iotAdminConfigured ? (await iotAdmin.detail(id)).status : null)),
   };
 }
