@@ -132,6 +132,10 @@ Thông tin cũ phía trên là khảo sát tại thời điểm ban đầu. Đã
 - Chưa xác minh: hoạt động end-to-end trên thiết bị, model AI chạy tại host, RTDB dev, cấu hình ThingsBoard dev. Không thay đổi production trong công việc này.
 
 
+## Bổ sung lịch tưới tự động — 07/12/2026
+
+Đã đọc lại `PlantProfile.kt` (model CareSchedule) và `PlantDetailRepository.kt` trong Android: lịch cá nhân nằm tại `users/{uid}/plants/{plantId}/careSchedules`; nhật ký nằm tại `careLogs`. Sau khi người dùng cho phép sửa Android/backend, đã thêm `autoWatering`, `timeZone` khi lưu lịch, các trường `lastAutoStatus`, `lastAutoMessage`, `lastAutoAttemptAtMs` khi đọc kết quả. Backend bổ sung `app/care_watering.py`, dùng `Service.control` và kết quả lệnh qua ESP32. Chi tiết nguồn, kiểm thử và giới hạn nằm trong [iot-scheduled-watering.md](iot-scheduled-watering.md). Chỉ triển khai và kiểm thử local; chưa kiểm chứng/deploy chức năng mới trên cloud.
+
 ## Cập nhật luồng chuẩn bị IoT — 06/12/2026
 
 Đã xác minh Android gửi `pairingCode`, `scope`, `scopeId` vào POST `/devices/register` tại `D:/androidstudio/app/src/main/java/com/example/leafyapp/ui/iot/IotActivity.kt:461`. Backend mở rộng mã ghép nối để nhận thiết bị đã có bản ghi UNCLAIMED, giữ response deviceId/name; không sửa Android. Chi tiết dữ liệu và giới hạn nghiệm thu trong [iot-device-preparation.md](iot-device-preparation.md). Chưa xác minh luồng admin mới với ThingsBoard dev thật hoặc Android thật; kiểm thử backend local không được tính là nghiệm thu cloud.
