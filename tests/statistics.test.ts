@@ -106,6 +106,7 @@ describe('account controller without Cloud Functions', () => {
       saveSpecies: async () => ({ id: 'x' }), saveDisease: async () => ({ id: 'x' }), deleteSpecies: async () => undefined, deleteDisease: async () => undefined,
       setAccountStatus: async () => { throw new Error('should not be called'); },
       getUserAuthInfo: async () => { throw new Error('functions missing'); },
+      deleteIotDevice: async () => ({ id: 'x' }),
       speciesImages: async () => ({ imageId: 'x', imageCount: 0 }),
     };
     const accounts = createAccountController(users, { getLockHistory: async () => [] }, callables, { iot: false, functions: false });

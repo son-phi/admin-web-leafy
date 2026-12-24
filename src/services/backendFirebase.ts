@@ -1,5 +1,6 @@
 import { createFirebaseLockLogRepository } from '../entities/AccountLockLogRepository';
 import { createFirebaseDiseaseRepository } from '../entities/DiseaseRepository';
+import { createFirebaseIotNameRepository } from '../entities/IotNameRepository';
 import { createFirebaseSpeciesRepository } from '../entities/SpeciesRepository';
 import { createFirebaseDeviceStat } from '../entities/stats/DeviceStat';
 import { createFirebasePlantStat } from '../entities/stats/PlantStat';
@@ -29,6 +30,7 @@ export function createFirebaseBackend(): Backend {
     setAccountStatus: FUNCTIONS_ENABLED ? remote.setAccountStatus : needsFunctions,
     getUserAuthInfo: FUNCTIONS_ENABLED ? remote.getUserAuthInfo : needsFunctions,
     speciesImages,
+    deleteIotDevice: FUNCTIONS_ENABLED ? remote.deleteIotDevice : needsFunctions,
   };
   return {
     auth: createFirebaseAuth(auth),
@@ -41,5 +43,6 @@ export function createFirebaseBackend(): Backend {
     userStat: createFirebaseUserStat(db),
     plantStat: createFirebasePlantStat(db),
     deviceStat: createFirebaseDeviceStat(db),
+    iotNames: createFirebaseIotNameRepository(db),
   };
 }

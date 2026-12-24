@@ -1,6 +1,7 @@
 // Backend duy nhất: Firebase (dev hoặc production theo mode build).
 import type { AccountLockLogRepository } from '../entities/AccountLockLogRepository';
 import type { DiseaseRepository } from '../entities/DiseaseRepository';
+import type { IotNameRepository } from '../entities/IotNameRepository';
 import type { SpeciesRepository } from '../entities/SpeciesRepository';
 import type { DeviceStat } from '../entities/stats/DeviceStat';
 import type { PlantStat } from '../entities/stats/PlantStat';
@@ -21,6 +22,7 @@ export type Backend = {
   userStat: UserStat;
   plantStat: PlantStat;
   deviceStat: DeviceStat;
+  iotNames: IotNameRepository;
 };
 
 import { createFirebaseBackend } from './backendFirebase';

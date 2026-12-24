@@ -19,7 +19,7 @@ export function projectAllowed(): boolean {
 
 /**
  * Kiểm tra đăng nhập, quyền admin (claim) và project được phép. Trả về UID admin.
- * `allowProduction`: chỉ bật cho các function khóa tài khoản (cần Admin SDK, đã được duyệt chạy trên production).
+ * `allowProduction`: chỉ bật cho các function bắt buộc cần Admin SDK trên production (tài khoản, bộ ảnh loài, xóa thiết bị IoT).
  */
 export function guard(request: CallableRequest, options: { allowProduction?: boolean } = {}): string {
   let actor: string;

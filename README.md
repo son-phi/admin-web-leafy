@@ -33,6 +33,7 @@ npm run dev
 | Xóa bệnh cây | Web SDK trực tiếp | Bật. Không sửa các lượt chẩn đoán cũ. |
 | Ảnh danh mục | Tải lên Storage `species/admin_*`, `diseases/admin_*` | Bật (phụ thuộc Storage Rules production). Bộ ảnh Android chỉ đọc; chỉ dọn ảnh do admin tải. |
 | Khóa/mở khóa tài khoản, giờ đăng nhập từ Auth | Cloud Functions (`setAccountStatus`, `getUserAuthInfo`) | **Tắt** tới khi Functions được triển khai và đặt `VITE_ENABLE_FUNCTIONS=true`. Rules production không cho web ghi `lockHistory`, và vô hiệu hóa Auth cần Admin SDK. |
+| Xóa vĩnh viễn thiết bị IoT | Cloud Function `deleteIotDevice` | **Tắt** tới khi function được triển khai và đặt `VITE_ENABLE_FUNCTIONS=true`. Chỉ thiết bị RETIRED hoặc PREPARATION_FAILED, không còn chủ; xóa cả lịch sử cảm biến/tưới, giữ `iotAdminAudit`, `iotDeviceOperations`. Không xóa thiết bị trên ThingsBoard. |
 | Thống kê thiết bị IoT | Đọc `devices`, `iotShadows` | **Tắt** (`VITE_ENABLE_IOT=false`) tới khi cấu trúc IoT chốt. |
 
 Giới hạn: kiểm tra trùng tên/mã nhãn loài là truy vấn trước khi ghi, không phải ràng buộc nguyên tử; hai admin tạo cùng lúc vẫn có thể trùng. Xóa loài kiểm tra rồi xóa không nguyên tử.
