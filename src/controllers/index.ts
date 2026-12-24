@@ -6,6 +6,8 @@ import { createSpeciesController } from './SpeciesController';
 import { createStatisticController } from './StatisticController';
 
 export const authService = backend.auth;
+export const iotNames = backend.iotNames;
+export const deleteIotDevice = backend.callables.deleteIotDevice;
 export const statisticController = createStatisticController(backend.userStat, backend.plantStat, backend.deviceStat, backend.species);
 export const accountController = createAccountController(backend.users, backend.lockLogs, backend.callables);
 export const speciesController = createSpeciesController(backend.species, backend.callables);

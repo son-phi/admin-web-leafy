@@ -36,6 +36,8 @@ export const MSG = {
   FUNCTIONS_REQUIRED: 'Chức năng này cần Cloud Functions, chưa được triển khai cho project này',
   SPECIES_HAS_GALLERY: 'Loài cây có bộ ảnh do ứng dụng quản lý, không xóa được từ trang quản trị',
   SPECIES_USED_BY_DISEASE: 'Không thể xóa loài cây đang được bệnh cây tham chiếu',
+  IOT_DEVICE_NOT_RETIRED: 'Chỉ xóa được thiết bị đã ngừng sử dụng hoặc chuẩn bị lỗi. Hãy ngừng sử dụng thiết bị trước.',
+  IOT_DELETE_INCOMPLETE: 'Chưa xóa xong thiết bị. Hãy tải lại danh sách; nếu thiết bị vẫn còn, bấm xóa lại để tiếp tục.',
   IOT_NOT_READY: 'Thống kê thiết bị IoT chưa được kích hoạt',
   IMAGE_REQUIRED: 'Vui lòng chọn ảnh minh họa',
   SPECIES_NOT_FOUND: 'Loài cây được chọn không còn trong danh mục, vui lòng tải lại',

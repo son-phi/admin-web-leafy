@@ -1,9 +1,10 @@
+import type { PlantRef } from '../entities/IotNameRepository';
 import { environment } from './environment';
 
 export type IotDevice = { id: string; name: string; ownerId: string | null; scope: string; hardwareModel: string; createdAtMs: number;
   lifecycle?: 'PREPARING' | 'PREPARATION_FAILED' | 'UNCLAIMED' | 'CLAIMED' | 'RETIRING' | 'RETIRED'; deviceOperationId?: string; hardwareProfile?: 'BARE_BOARD' | 'DUAL_RELAY'; pairingExpiresAtMs?: number };
 export type DeviceOperation = { operationId: string; deviceId: string; kind: 'RELEASE' | 'RETIRE'; state: 'WAITING_STOP' | 'REVOKING' | 'RETRY_REQUIRED' | 'COMPLETED'; reasonCode?: string; reason?: string };
-export type IotNode = { nodeId: string; hardwareMode: string; plantRef: { userPlantId: string } | null;
+export type IotNode = { nodeId: string; hardwareMode: string; plantRef: PlantRef | null;
   linkVersion: number; appliedConfigVersion: number; desiredConfig: { version: number; enabled: boolean; wateringMode: string } };
 export type IotDetail = { device: IotDevice; status: { online: boolean; lastSeenAtMs: number } | null; nodes: IotNode[]; nodesTruncated: boolean; thingsboardDeviceId?: string };
 export type IotCommand = { commandId: string; state: string; reason: string | null };

@@ -1,5 +1,6 @@
 import { createFirebaseLockLogRepository } from '../entities/AccountLockLogRepository';
 import { createFirebaseDiseaseRepository } from '../entities/DiseaseRepository';
+import { createFirebaseIotNameRepository } from '../entities/IotNameRepository';
 import { createFirebaseSpeciesRepository } from '../entities/SpeciesRepository';
 import { createFirebaseDeviceStat } from '../entities/stats/DeviceStat';
 import { createFirebasePlantStat } from '../entities/stats/PlantStat';
@@ -12,6 +13,7 @@ import type { Backend } from './backend';
 import { createFirebaseCallables, type Callables } from './callables';
 import { createFirestoreCatalogWrites } from './catalogFirestore';
 import { auth, db, functions, storage } from './firebase';
+import { iotAdmin, iotAdminConfigured } from './iotAdmin';
 import { createFirebaseStorage } from './storage';
 
 /**
@@ -29,6 +31,7 @@ export function createFirebaseBackend(): Backend {
     setAccountStatus: FUNCTIONS_ENABLED ? remote.setAccountStatus : needsFunctions,
     getUserAuthInfo: FUNCTIONS_ENABLED ? remote.getUserAuthInfo : needsFunctions,
     speciesImages,
+    deleteIotDevice: FUNCTIONS_ENABLED ? remote.deleteIotDevice : needsFunctions,
   };
   return {
     auth: createFirebaseAuth(auth),
@@ -40,6 +43,8 @@ export function createFirebaseBackend(): Backend {
     lockLogs: createFirebaseLockLogRepository(db),
     userStat: createFirebaseUserStat(db),
     plantStat: createFirebasePlantStat(db),
-    deviceStat: createFirebaseDeviceStat(db),
+    iotNames: createFirebaseIotNameRepository(db),
+    // Trạng thái online lấy qua backend IoT (Rules production không cho admin đọc iotShadows).
+    deviceStat: createFirebaseDeviceStat(db, async (id) => (iotAdminConfigured ? (await iotAdmin.detail(id)).status : null)),
   };
 }
